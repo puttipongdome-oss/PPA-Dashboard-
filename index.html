@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPA - Dashboard v5</title>
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#0f9d6a;--green2:#0b7a52;--mint:#e6f7ef;--navy:#0f2a44;--muted:#6b7a8d;--bg:#f4f7f5;--card:#fff;--red:#ef4444;--amber:#f59e0b;--line:#e6ecea}
+body{font-family:'Sarabun','Prompt',sans-serif;background:var(--bg);color:#1a2a3a;width:100%;min-height:100vh}
+.topbar{background:var(--navy);color:#fff;padding:14px 0;position:sticky;top:0;z-index:20}
+.wrap{width:100%;max-width:1440px;margin:0 auto;padding:0 24px}
+@media(max-width:767px){.wrap{padding:0 12px}}
+.top-in{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:44px;height:44px;background:var(--green);border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:22px}
+.brand small{opacity:.8}
+.sync-box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:300px}
+.sync-box input,.sync-box select{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:6px 10px;font-family:inherit;outline:none;font-size:13px}
+.sync-box select option{color:#000}
+.sync-box input::placeholder{color:#cbd5e1}
+@media(max-width:767px){.sync-box{width:100%;min-width:0}}
+.btn{background:var(--green);color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
+.btn.white{background:#fff;color:var(--navy)}
+.btn.ghost{background:#eef2f1;color:#334155}
+.btn.danger{background:#ef4444;color:#fff}
+.btn.small{padding:6px 12px;font-size:13px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+.tabs button{white-space:nowrap;border:1px solid var(--line);background:#fff;padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:700;font-family:inherit;font-size:14px}
+.tabs button.active{background:var(--navy);color:#fff}
+.tabs .badge-count{display:inline-block;background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px;font-weight:800}
+.hero{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.hero h1{font-size:clamp(22px,4vw,32px);line-height:1.2;margin:8px 0}
+.hero p{color:var(--muted);margin-top:6px;font-size:14px}
+.pill{display:inline-flex;gap:6px;background:var(--mint);color:var(--green2);padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:1023px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h3{font-size:14px;color:var(--muted);font-weight:600}
+.card b{font-size:clamp(20px,3vw,28px);display:block;margin:6px 0 2px}
+.card small{color:var(--muted);font-size:12px}
+.card.red b{color:var(--red)}.card.green b{color:var(--green)}.card.amber b{color:var(--amber)}
+.grid8{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:1023px){.grid8{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid8{grid-template-columns:1fr}}
+.mcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;transition:.15s}
+.mcard:hover{border-color:var(--green);transform:translateY(-2px)}
+.mcard h4{font-size:15px}
+.mcard p{font-size:13px;color:var(--muted);margin:6px 0 10px;min-height:34px}
+.mcard .num{font-size:22px;font-weight:800}
+.detail{display:none;margin-top:12px;background:#f8fafc;border:1px dashed #cbd5e1;padding:12px;border-radius:12px;font-size:13px}
+.detail.open{display:block}
+.section{margin:18px 0}
+.section h2{font-size:19px;margin-bottom:10px}
+.table-wrap{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:720px;font-size:14px}
+th{text-align:left;padding:12px;background:#f8fafc;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #f1f5f9}
+.badge{padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700;display:inline-block}
+.badge.red{background:#fee2e2;color:#b91c1c}.badge.amber{background:#fef3c7;color:#92400e}.badge.green{background:#dcfce7;color:#166534}.badge.blue{background:#dbeafe;color:#1e40af}.badge.purple{background:#ede9fe;color:#6b21a8}
+.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font-family:inherit;padding:10px 12px;border:1px solid #dbe4e1;border-radius:10px;width:100%;background:#fff;font-size:14px}
+textarea{min-height:120px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:767px){.two{grid-template-columns:1fr}}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:767px){.three{grid-template-columns:1fr}}
+.vs{display:grid;grid-template-columns:1fr 60px 1fr;gap:10px;align-items:center}
+@media(max-width:767px){.vs{grid-template-columns:1fr}.vs .vs-mid{text-align:center;transform:rotate(90deg)}}
+.vs-mid{font-weight:800;font-size:20px;text-align:center}
+.hidden{display:none!important}
+.footer{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+.file-menu{background:#fff;border:2px dashed #0f9d6a;border-radius:16px;padding:16px;margin:12px 0}
+.file-menu h4{font-size:16px;margin-bottom:6px}
+.file-box{border:1px solid var(--line);border-radius:12px;padding:12px;background:#f8fafc}
+.file-box label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+.file-status{font-size:13px;color:#0b7a52;margin-top:6px;font-weight:600}
+.export-bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+.export-bar button{padding:8px 14px;border-radius:10px;border:1px solid #dbe4e1;background:#fff;cursor:pointer;font-weight:700;font-family:inherit;font-size:13px}
+.export-bar button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.template-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.template-links button{background:#eef2f1;border:none;padding:6px 12px;border-radius:999px;cursor:pointer;font-weight:700;font-size:12px;font-family:inherit}
+.cache-badge{background:#fef3c7;border:1px solid #fcd34d;padding:8px 12px;border-radius:10px;font-size:13px;margin:8px 0;display:none}
+.cache-badge.show{display:block}
+.snapshot-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.snapshot-chip{background:#fff;border:1px solid #dbe4e1;padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer}
+.snapshot-chip:hover{border-color:#0f9d6a}
+.alert{background:#fff7ed;border:1px solid #fed7aa;padding:12px;border-radius:12px;font-size:14px;margin:12px 0}
+.alert.info{background:#eff6ff;border-color:#bfdbfe}
+.alert.warn{background:#fef2f2;border-color:#fecaca}
+.alert.success{background:#ecfdf5;border-color:#a7f3d0}
+.sub-tabs{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.sub-tabs button{white-space:nowrap}
+.history-list{display:flex;flex-direction:column;gap:8px}
+.history-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:flex-start}
+.history-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.history-icon.sync{background:#dbeafe}.history-icon.compare{background:#ede9fe}.history-icon.lot{background:#fce7f3}.history-icon.stock{background:#dcfce7}.history-icon.pdf{background:#fef3c7}.history-icon.line{background:#ccfbf1}.history-icon.export{background:#e0e7ff}.history-icon.system{background:#f1f5f9}
+.history-body{flex:1;min-width:0}
+.history-time{font-size:12px;color:var(--muted)}
+.history-action{font-weight:700;font-size:14px;margin-top:2px}
+.history-detail{font-size:12px;color:#64748b;margin-top:4px;word-break:break-word}
+.history-empty{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+.shop-form label{font-weight:700;font-size:13px;display:block;margin:10px 0 4px;color:#334155}
+.shop-form input{padding:8px 10px;font-size:13px}
+.report-preview-btn{background:linear-gradient(135deg,#0f9d6a,#0b7a52);color:#fff;border:none;padding:12px 20px;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;display:inline-flex;gap:8px;align-items:center}
+.report-preview-btn:hover{opacity:.92}
+.line-rule{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+@media(max-width:600px){.line-rule{grid-template-columns:1fr}}
+.line-rule label{font-weight:400;font-size:13px;display:flex;align-items:center;gap:6px;padding:8px;background:#f8fafc;border-radius:8px;cursor:pointer}
+.line-rule input[type=checkbox]{width:auto;margin:0}
+code.curl{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;display:block;font-family:monospace;font-size:12px;white-space:pre-wrap;word-break:break-all;margin-top:8px}
+/* Widgets v4 */
+.widgets-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media(max-width:1023px){.widgets-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.widgets-grid{grid-template-columns:1fr}}
+.widget{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;min-height:200px;transition:.15s}
+.widget:hover{border-color:var(--green);box-shadow:0 4px 12px rgba(15,157,106,.08)}
+.widget-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.widget-title{font-size:13px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
+.widget-action{font-size:11px;color:var(--green);cursor:pointer;font-weight:700;white-space:nowrap}
+.widget-action:hover{text-decoration:underline}
+.widget-body{flex:1;display:flex;flex-direction:column;gap:6px}
+.health-circle{position:relative;width:120px;height:120px;margin:0 auto}
+.health-circle svg{transform:rotate(-90deg);display:block}
+.health-circle .score{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.health-circle .score b{font-size:30px;line-height:1}
+.health-circle .score small{font-size:11px;color:var(--muted)}
+.health-label{text-align:center;font-size:13px;font-weight:800;margin-top:6px}
+.mini-list{display:flex;flex-direction:column;gap:4px}
+.mini-item{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;font-size:12px;background:#f8fafc}
+.mini-item .ico{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-size:13px;flex-shrink:0}
+.mini-item .txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-item .t{color:var(--muted);font-size:10px;flex-shrink:0;font-weight:700}
+.compare-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.compare-box{padding:10px 8px;background:#f8fafc;border-radius:10px;text-align:center;border:1px solid #e2e8f0}
+.compare-box .l{font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.compare-box .v{font-size:22px;font-weight:800;margin-top:2px;line-height:1}
+.compare-box .v.green{color:var(--green)}
+.compare-box .v.red{color:var(--red)}
+.compare-box .sub{font-size:10px;color:var(--muted);margin-top:4px}
+.line-status-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.line-status-dot.on{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.2)}
+.line-status-dot.off{background:#94a3b8}
+.line-status-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:12px;border-bottom:1px solid #f1f5f9}
+.line-status-row:last-child{border-bottom:none}
+.line-status-row>span:first-child{color:var(--muted)}
+.reorder-row{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:#fef2f2;font-size:12px;border-left:3px solid #dc2626;gap:8px}
+.reorder-row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7f1d1d}
+.reorder-row .qty{font-weight:800;color:#dc2626;flex-shrink:0;background:#fff;padding:2px 8px;border-radius:999px;font-size:11px}
+.empty-msg{text-align:center;padding:20px;color:var(--muted);font-size:12px;line-height:1.6}
+.empty-msg .btn{margin-top:8px}
+/* Calendar v5 */
+.cal-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.cal-toolbar .cal-nav{display:flex;gap:6px;align-items:center}
+.cal-toolbar .cal-nav button{background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-family:inherit;font-size:13px}
+.cal-toolbar .cal-nav button:hover{border-color:var(--green)}
+.cal-view-tabs{display:flex;gap:4px;background:#f1f5f9;padding:3px;border-radius:10px}
+.cal-view-tabs button{background:transparent;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-family:inherit;font-size:13px;color:#64748b}
+.cal-view-tabs button.active{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.cal-title{font-size:20px;font-weight:800;color:var(--navy);min-width:200px}
+.cal-month{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);background:#f8fafc;border-bottom:1px solid var(--line)}
+.cal-weekdays>div{padding:10px 8px;text-align:center;font-weight:800;font-size:12px;color:#64748b}
+.cal-weekdays>div.sun{color:#dc2626}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-day{min-height:100px;border-right:1px solid #f1f5f9;border-bottom:1px solid #f1f5f9;padding:6px;cursor:pointer;position:relative;transition:.1s;background:#fff}
+.cal-day:hover{background:#f8fafc}
+.cal-day.other{background:#fafafa;opacity:.5}
+.cal-day.today{background:#ecfdf5}
+.cal-day.today .cal-day-num{background:var(--green);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.cal-day.sat{border-right:none}
+.cal-day-num{font-size:13px;font-weight:700;color:#334155;display:inline-block;line-height:1}
+.cal-day.sun .cal-day-num{color:#dc2626}
+.cal-events{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.cal-event{padding:2px 5px;border-radius:4px;font-size:10px;font-weight:700;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.cal-event:hover{opacity:.8}
+.cal-event.customer{background:#dbeafe;color:#1e40af}
+.cal-event.order{background:#fef3c7;color:#92400e}
+.cal-event.pickup{background:#dcfce7;color:#166534}
+.cal-event.refill{background:#ede9fe;color:#6b21a8}
+.cal-event.meeting{background:#fce7f3;color:#9f1239}
+.cal-event.other{background:#f1f5f9;color:#475569}
+.cal-event-more{font-size:10px;color:#94a3b8;font-weight:700;padding:2px 5px}
+.cal-week{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cal-week-head{display:grid;grid-template-columns:repeat(7,1fr);background:#f8fafc;border-bottom:1px solid var(--line)}
+.cal-week-head>div{padding:12px 8px;text-align:center;font-weight:800;font-size:12px;color:#64748b}
+.cal-week-head>div.today{background:#ecfdf5;color:var(--green2)}
+.cal-week-body{display:grid;grid-template-columns:repeat(7,1fr);min-height:400px}
+.cal-week-col{border-right:1px solid #f1f5f9;padding:8px 4px;display:flex;flex-direction:column;gap:4px}
+.cal-week-col:last-child{border-right:none}
+.cal-week-col.today{background:#f0fdf4}
+.cal-week-item{padding:6px 8px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border-left:3px solid}
+.cal-week-item.customer{background:#eff6ff;border-color:#3b82f6;color:#1e40af}
+.cal-week-item.order{background:#fffbeb;border-color:#f59e0b;color:#92400e}
+.cal-week-item.pickup{background:#f0fdf4;border-color:#10b981;color:#166534}
+.cal-week-item.refill{background:#f5f3ff;border-color:#8b5cf6;color:#6b21a8}
+.cal-week-item.meeting{background:#fdf2f8;border-color:#ec4899;color:#9f1239}
+.cal-week-item.other{background:#f8fafc;border-color:#94a3b8;color:#475569}
+.cal-week-item .time{font-size:10px;opacity:.75;font-weight:600}
+.cal-week-empty{text-align:center;padding:20px;color:#cbd5e1;font-size:11px}
+.cal-list-group{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.cal-list-date{font-size:13px;font-weight:800;color:var(--navy);margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center}
+.cal-list-date .badge-today{background:var(--green);color:#fff;padding:2px 8px;border-radius:999px;font-size:10px}
+.cal-list-item{display:flex;gap:10px;padding:8px;border-radius:8px;cursor:pointer;align-items:flex-start}
+.cal-list-item:hover{background:#f8fafc}
+.cal-list-time{font-weight:800;font-size:13px;color:#334155;min-width:48px}
+.cal-list-icon{font-size:18px;flex-shrink:0}
+.cal-list-body{flex:1;min-width:0}
+.cal-list-title{font-weight:700;font-size:14px}
+.cal-list-detail{font-size:12px;color:#64748b;margin-top:2px}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,42,68,.5);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;border-radius:20px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto}
+.modal-box h3{font-size:18px;margin-bottom:16px;color:var(--navy)}
+.modal-box label{display:block;font-size:12px;font-weight:700;color:#475569;margin:10px 0 4px}
+.modal-box input,.modal-box select,.modal-box textarea{padding:9px 12px;font-size:14px}
+.modal-box textarea{min-height:70px}
+.modal-actions{display:flex;gap:8px;margin-top:16px}
+.modal-actions button{flex:1}
+.cal-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#64748b;margin-top:10px}
+.cal-legend span{display:inline-flex;align-items:center;gap:4px}
+.cal-legend .dot{width:10px;height:10px;border-radius:3px}
+.cal-day-detail{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px;display:none}
+.cal-day-detail.show{display:block}
+.cal-day-detail h4{font-size:16px;margin-bottom:12px;color:var(--navy)}
+.event-row{display:flex;gap:10px;padding:10px;border-radius:10px;align-items:flex-start;border-left:4px solid;margin-bottom:8px}
+.event-row.customer{background:#eff6ff;border-color:#3b82f6}
+.event-row.order{background:#fffbeb;border-color:#f59e0b}
+.event-row.pickup{background:#f0fdf4;border-color:#10b981}
+.event-row.refill{background:#f5f3ff;border-color:#8b5cf6}
+.event-row.meeting{background:#fdf2f8;border-color:#ec4899}
+.event-row.other{background:#f8fafc;border-color:#94a3b8}
+.event-row .e-time{font-weight:800;font-size:13px;min-width:52px}
+.event-row .e-body{flex:1;min-width:0}
+.event-row .e-title{font-weight:700;font-size:14px}
+.event-row .e-detail{font-size:12px;color:#64748b;margin-top:2px}
+.event-row .e-actions{display:flex;gap:4px;flex-shrink:0}
+.event-row .e-actions button{background:none;border:none;cursor:pointer;font-size:16px;padding:4px}
+.event-row .e-actions button:hover{transform:scale(1.15)}
+.cal-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:600px){.cal-stats{grid-template-columns:1fr 1fr}}
+.cal-stat{background:#f8fafc;border-radius:10px;padding:10px;text-align:center}
+.cal-stat .v{font-size:20px;font-weight:800;color:var(--navy)}
+.cal-stat .l{font-size:11px;color:var(--muted)}
+.cal-stat.today .v{color:var(--red)}
+.cal-stat.week .v{color:var(--amber)}
+@media(max-width:767px){
+  .cal-day{min-height:70px;padding:4px}
+  .cal-event{font-size:9px}
+  .cal-week-body{min-height:300px;overflow-x:auto}
+  .cal-week-col{min-width:120px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar"><div class="wrap"><div class="top-in">
+  <div class="brand"><div class="logo">P</div><div>
+    <div style="font-weight:800;font-size:18px">PPA • Pharmacy Station</div>
+    <small>Morning Dashboard v5 • ครบทุกฟีเจอร์</small>
+  </div></div>
+  <div class="sync-box">
+    <div style="display:flex;gap:6px;align-items:center">
+      <span id="syncDot">🟡</span>
+      <select id="driveSelect" onchange="onDriveSelect()" style="flex:1">
+        <option value="1nI9BT6_HMQSiuiZuH0dYVpn8MNFX8a294mMEBgW-69g">CW-Mainstock11122026 (ล่าสุด)</option>
+        <option value="17hDf8m7OeUrTGXBXNXLVgP5crfFgNFwpwC_mveR60UY">CW-Mainstock09122026</option>
+        <option value="1EAPCEws20wGEnj2KKF5BrUH0CUbr4-n98OxR7J6d64s">CW-Mainstock06122026</option>
+        <option value="1HAZ8u1H6IbqS6h_estXWqcUXS__rfNlvYilCj9yH5mY">CW-Mainstock08122026</option>
+        <option value="15XXj5-b9rk-cNGufHAQ7xSFoma2wX4eUAdCBsl2Kyfw">CW_Mainstock04122026_close</option>
+        <option value="custom">+ ใส่ Sheet ID เอง...</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:6px">
+      <input id="sheetId" placeholder="Sheet ID หรือลิงก์" style="flex:1">
+      <button class="btn small" onclick="syncDrive()">ซิงค์</button>
+    </div>
+    <div id="lastSyncMini" style="font-size:11px;opacity:.9">ยังไม่เคยซิงค์</div>
+  </div>
+</div></div></header>
+
+<div class="wrap">
+
+<div class="tabs" id="tabs">
+  <button class="active" onclick="showTab('dash',this)">📊 Dashboard</button>
+  <button onclick="showTab('stock',this)">📦 จัดการคลัง</button>
+  <button onclick="showTab('history',this)">📜 ประวัติ <span class="badge-count" id="historyCount">0</span></button>
+  <button onclick="showTab('calendar',this)">📅 ปฏิทิน <span class="badge-count" id="calendarTodayBadge" style="display:none">0</span></button>
+  <button onclick="showTab('setting',this)">⚙️ ตั้งค่า</button>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div id="tab-dash">
+<div class="hero">
+  <div>
+    <span class="pill" id="heroPill">● พร้อมเปิดร้าน</span>
+    <h1>Morning Dashboard</h1>
+    <p>ยึดระบบแรกเป็นที่ตั้ง • ข้อมูลดึงตรงจาก Google Drive</p>
+    <p id="lastSync" style="font-weight:700;color:#0b7a52">กำลังโหลด...</p>
+    <div id="cacheBadge" class="cache-badge">⚠️ ใช้ข้อมูลเก่าล่าสุด เพราะซิงค์รอบนี้ไม่สำเร็จ</div>
+  </div>
+  <div style="min-width:240px;display:flex;flex-direction:column;gap:10px">
+    <div class="card">
+      <h3>ไฟล์หลักใน Drive</h3>
+      <b style="font-size:16px" id="currentSheetLabel">CW-Mainstock11122026</b>
+      <small id="currentSheetMeta">—</small>
+      <div class="flex" style="margin-top:10px">
+        <button class="btn" onclick="syncDrive()">🔄 ซิงค์</button>
+        <button class="btn ghost" onclick="openSheet()">เปิด Sheet</button>
+      </div>
+    </div>
+    <button class="report-preview-btn" onclick="generateFullReport()">📄 ดาวน์โหลดรายงานเต็ม (PDF)</button>
+  </div>
+</div>
+
+<div class="section"><h2>3 คำถามสำคัญก่อนเปิดร้าน</h2>
+<div class="three">
+  <div class="card"><b style="font-size:16px;line-height:1.4">1. เมื่อวานขายได้เท่าไหร่?</b><p style="font-size:13px;margin-top:8px;color:var(--muted)">ยอดขาย + GP + บิล ดูจาก POS ที่เชื่อม</p></div>
+  <div class="card"><b style="font-size:16px;line-height:1.4">2. วันนี้ต้องสั่งอะไร?</b><p id="q2" style="font-size:13px;margin-top:8px;color:var(--muted)">—</p></div>
+  <div class="card"><b style="font-size:16px;line-height:1.4">3. พนักงานต่างกันแค่ไหน?</b><p style="font-size:13px;margin-top:8px;color:var(--muted)">เปรียบเทียบ A vs B</p></div>
+</div></div>
+
+<div class="kpis">
+  <div class="card"><h3>สินค้าทั้งหมด</h3><b id="kTotal">0</b><small>จาก Drive</small></div>
+  <div class="card red"><h3>หมดสต็อก (0)</h3><b id="kZero">0</b><small>ต้องสั่งซื้อ</small></div>
+  <div class="card amber"><h3>เสี่ยงขาด (1-5)</h3><b id="kLow">0</b><small>เฝ้าระวัง</small></div>
+  <div class="card green"><h3>ปกติ (&gt;5)</h3><b id="kOk">0</b><small>พร้อมขาย</small></div>
+</div>
+
+<div class="section"><h2>8 การ์ดหลัก — กดเพื่อขยาย</h2>
+<div class="grid8" id="grid8"></div></div>
+
+<div class="section"><h2>🎯 Widget สรุปภาพรวม</h2>
+<div class="widgets-grid" id="widgetsGrid"></div></div>
+
+<div class="section"><h2>⚡ Quick Actions</h2><div class="flex">
+  <button class="btn" onclick="quickCompare()">เปรียบเทียบพนักงาน</button>
+  <button class="btn" onclick="quickZero()">ดูของหมดสต็อก</button>
+  <button class="btn" onclick="quickOrder()">สร้างใบสั่งซื้อ</button>
+  <button class="btn white" onclick="generateFullReport()">📄 PDF รายงานเต็ม</button>
+  <button class="btn white" onclick="quickLineTest()">🔔 ทดสอบ LINE</button>
+</div></div>
+</div>
+
+<!-- ============ STOCK ============ -->
+<div id="tab-stock" class="hidden">
+<div class="sub-tabs">
+  <button class="btn" onclick="showSub('main',this)">📦 คลังหลัก</button>
+  <button class="btn ghost" onclick="showSub('order',this)">🛒 ใบสั่งซื้อ</button>
+  <button class="btn ghost" onclick="showSub('compare',this)">⚖️ เปรียบเทียบ</button>
+  <button class="btn ghost" onclick="showSub('lotexp',this)">🏷️ Lot / Exp + FEFO</button>
+  <button class="btn ghost" onclick="showSub('scan',this)">📷 สแกน / ค้นหา</button>
+</div>
+
+<div id="sub-main">
+  <div class="flex" style="margin-bottom:10px">
+    <input id="search" placeholder="ค้นหา ชื่อ / รหัส..." oninput="renderTable()" style="flex:1">
+    <select id="filterStatus" onchange="renderTable()" style="width:180px">
+      <option value="">ทั้งหมด</option>
+      <option value="zero">หมดสต็อก</option>
+      <option value="low">เสี่ยงขาด</option>
+      <option value="ok">ปกติ</option>
+    </select>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>รหัส</th><th>ชื่อสินค้า</th><th>คงเหลือ</th><th>หน่วย</th><th>สถานะ</th><th>ราคาปลีก</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table></div>
+</div>
+
+<div id="sub-order" class="hidden">
+  <div class="alert">ใบสั่งซื้อจากของหมดสต็อก — ติ๊กเลือกแล้วคัดลอก</div>
+  <div class="flex"><button class="btn" onclick="copyOrder()">📋 คัดลอก</button><span id="orderCount" style="font-size:13px;color:#64748b"></span></div>
+  <div class="table-wrap" style="margin-top:10px"><table>
+    <thead><tr><th>เลือก</th><th>รหัส</th><th>ชื่อ</th><th>คงเหลือ</th><th>จำนวนสั่ง</th><th>บริษัท</th></tr></thead>
+    <tbody id="orderBody"></tbody>
+  </table></div>
+</div>
+
+<div id="sub-compare" class="hidden">
+  <div class="card" style="margin-bottom:12px"><h3>วิธีใช้</h3>
+    <p style="margin-top:6px;font-size:14px">วางข้อมูล 2 ชุด (หรืออัปโหลด CSV/Excel/PDF) → กดเปรียบเทียบ</p>
+  </div>
+  <div class="file-menu">
+    <h4>📁 อัปโหลดไฟล์</h4>
+    <p style="color:#475569;font-size:13px;margin:6px 0">รูปแบบ: code,name,before,sold,actual</p>
+    <div class="two">
+      <div class="file-box">
+        <label>📥 ชุด A</label>
+        <input type="file" id="fileA" accept=".csv,.json,.xlsx,.xls,.pdf,.txt">
+        <button class="btn small" style="margin-top:8px" onclick="handleFile('A')">นำเข้า A</button>
+        <div class="file-status" id="fileStatusA">ยังไม่ได้เลือก</div>
+      </div>
+      <div class="file-box">
+        <label>📥 ชุด B</label>
+        <input type="file" id="fileB" accept=".csv,.json,.xlsx,.xls,.pdf,.txt">
+        <button class="btn small" style="margin-top:8px" onclick="handleFile('B')">นำเข้า B</button>
+        <div class="file-status" id="fileStatusB">ยังไม่ได้เลือก</div>
+      </div>
+    </div>
+  </div>
+  <div class="two">
+    <div class="card"><h3>ชุดที่ 1</h3>
+      <textarea id="snapA" placeholder="P-1244  INTERPHARMA  10  2  8"></textarea>
+      <div class="flex" style="margin-top:8px"><input id="labelA" value="พนักงาน A"><button class="btn ghost small" onclick="loadSample('A')">ตัวอย่าง</button></div>
+    </div>
+    <div class="card"><h3>ชุดที่ 2</h3>
+      <textarea id="snapB" placeholder="P-1244  INTERPHARMA  10  2  6"></textarea>
+      <div class="flex" style="margin-top:8px"><input id="labelB" value="พนักงาน B"><button class="btn ghost small" onclick="loadSample('B')">ตัวอย่าง</button></div>
+    </div>
+  </div>
+  <div class="flex" style="margin-top:12px">
+    <button class="btn ghost" onclick="saveSnapshot()">💾 บันทึก Snapshot</button>
+    <button class="btn ghost" onclick="loadSnapshotList()">📂 ดู Snapshot</button>
+  </div>
+  <div id="snapshotList" class="snapshot-list"></div>
+  <button class="btn" style="margin-top:12px;width:100%;padding:14px" onclick="doCompare()">🔍 เปรียบเทียบเลย</button>
+  <div class="export-bar">
+    <span style="font-weight:800">ส่งออก:</span>
+    <button class="primary" onclick="exportCompare('csv')">CSV</button>
+    <button onclick="exportCompare('json')">JSON</button>
+    <button onclick="exportCompare('excel')">Excel</button>
+    <button onclick="exportCompare('pdf')">PDF</button>
+  </div>
+  <div id="compareResult"></div>
+</div>
+
+<div id="sub-lotexp" class="hidden">
+  <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card"><h3>Lot ทั้งหมด</h3><b id="lotTotal">0</b><small>รายการ</small></div>
+    <div class="card amber"><h3>ใกล้หมดอายุ</h3><b id="lotNear">0</b><small id="lotNearLabel">ภายใน 90 วัน</small></div>
+    <div class="card red"><h3>หมดอายุแล้ว</h3><b id="lotExpired">0</b><small>ต้องแยก</small></div>
+    <div class="card green"><h3>FEFO</h3><b style="font-size:15px">ขายใกล้หมดก่อน</b><small>เรียง Exp</small></div>
+  </div>
+  <div class="flex" style="margin-bottom:10px">
+    <select id="lotFilter" onchange="renderLot()" style="width:180px">
+      <option value="all">ทั้งหมด</option>
+      <option value="near">ใกล้หมดอายุ</option>
+      <option value="expired">หมดอายุแล้ว</option>
+      <option value="ok">ปกติ</option>
+    </select>
+    <select id="lotAlertDays" onchange="renderLot()" style="width:160px">
+      <option value="30">30 วัน</option><option value="60">60 วัน</option><option value="90" selected>90 วัน</option>
+    </select>
+    <input id="lotSearch" placeholder="ค้นหา..." oninput="renderLot()" style="flex:1">
+  </div>
+  <div class="card" style="margin-bottom:12px"><h3>➕ เพิ่ม Lot / Exp</h3>
+    <div class="two" style="margin-top:10px">
+      <div><label>รหัสสินค้า</label><input id="lotCode" placeholder="P-547" oninput="autoFillLotName()">
+        <label style="margin-top:8px;display:block">Lot No.</label><input id="lotNo" placeholder="LOT-001"></div>
+      <div><label>ชื่อสินค้า</label><input id="lotName" placeholder="เติมเองจากรหัส">
+        <label style="margin-top:8px;display:block">Exp (YYYY-MM-DD)</label><input id="lotExp" type="date"></div>
+    </div>
+    <div class="two" style="margin-top:10px">
+      <div><label>จำนวนใน Lot</label><input id="lotQty" type="number" value="1"></div>
+      <div><label>วันที่รับเข้า</label><input id="lotReceived" type="date"></div>
+    </div>
+    <label style="margin-top:10px;display:block">หมายเหตุ</label>
+    <input id="lotNote" placeholder="เช่น รับจาก Arincare">
+    <button class="btn" style="margin-top:10px;width:100%" onclick="addLot()">บันทึก Lot / Exp</button>
+  </div>
+  <div class="export-bar">
+    <span style="font-weight:800">ส่งออก:</span>
+    <button onclick="exportLot('csv')">CSV</button>
+    <button onclick="exportLot('excel')">Excel</button>
+    <button onclick="exportLot('sheets')">คัดลอกวาง Sheets</button>
+    <button onclick="exportLot('json')">JSON</button>
+  </div>
+  <div class="file-menu">
+    <h4>📁 นำเข้า Lot/Exp</h4>
+    <input type="file" id="lotFile" accept=".csv,.json,.xlsx,.xls,.txt">
+    <button class="btn" style="margin-top:8px" onclick="importLotFile()">นำเข้าไฟล์</button>
+    <textarea id="lotPaste" placeholder="P-547  29A  LOT-001  2026-12-31  18" style="margin-top:8px"></textarea>
+    <button class="btn ghost" style="margin-top:8px" onclick="importLotPaste()">นำเข้าจากที่วาง</button>
+  </div>
+  <div class="table-wrap" style="margin-top:12px"><table>
+    <thead><tr><th>รหัส</th><th>ชื่อ</th><th>Lot</th><th>Exp</th><th>เหลือวัน</th><th>จำนวน</th><th>สถานะ</th><th></th></tr></thead>
+    <tbody id="lotBody"></tbody>
+  </table></div>
+</div>
+
+<div id="sub-scan" class="hidden">
+  <div class="card" style="margin-bottom:12px"><h3>📷 สแกน / ค้นหา (Fuzzy)</h3>
+    <div class="flex" style="margin-top:10px">
+      <input id="scanInput" placeholder="สแกนบาร์โค้ด / พิมพ์ชื่อ / รหัส" oninput="doScan()" style="flex:1">
+      <button class="btn" onclick="doScan()">ค้นหา</button>
+      <button class="btn ghost" onclick="startCameraScan()">📷 กล้อง</button>
+    </div>
+    <div id="cameraBox" style="display:none;margin-top:10px">
+      <video id="cameraVideo" autoplay playsinline style="width:100%;max-height:240px;border-radius:12px;background:#000"></video>
+      <button class="btn ghost" style="margin-top:8px" onclick="stopCameraScan()">ปิดกล้อง</button>
+    </div>
+    <div class="flex" style="margin-top:10px">
+      <label style="font-size:13px"><input type="checkbox" id="scanShowCost" checked> แสดงราคาทุน</label>
+      <label style="font-size:13px"><input type="checkbox" id="scanShowBarcode" checked> แสดงบาร์โค้ด</label>
+    </div>
+  </div>
+  <div id="scanResult"></div>
+  <div id="scanDetail" class="card hidden" style="margin-top:12px">
+    <h3 id="scanDetailTitle">รายละเอียด</h3>
+    <div id="scanDetailBody" style="margin-top:8px"></div>
+    <div class="two" style="margin-top:10px">
+      <div><label>อัปเดตสต็อก — จำนวนใหม่</label>
+        <input id="scanNewQty" type="number">
+        <button class="btn" style="margin-top:8px" onclick="updateStockFromScan()">บันทึก</button>
+      </div>
+      <div><label>เพิ่ม Lot ด่วน</label>
+        <div class="flex" style="margin-top:8px">
+          <input id="scanLotNo" placeholder="Lot">
+          <input id="scanLotExp" type="date">
+        </div>
+        <button class="btn ghost" style="margin-top:8px" onclick="addLotFromScan()">+ เพิ่ม Lot</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>มูลค่าคงเหลือ</h3>
+    <div class="two" style="margin-top:8px">
+      <div><b id="totalCost">฿0</b><br><small>มูลค่าทุนรวม</small></div>
+      <div><b id="totalRetail">฿0</b><br><small>มูลค่าขายปลีกรวม</small></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============ HISTORY ============ -->
+<div id="tab-history" class="hidden">
+  <div class="flex" style="margin-bottom:12px;flex-wrap:wrap">
+    <h2 style="font-size:20px;margin:0;flex:1">📜 ประวัติการใช้งาน</h2>
+    <button class="btn ghost" onclick="exportHistory()">⬇️ ส่งออก CSV</button>
+    <button class="btn danger" onclick="clearHistory()">🗑️ ลบทั้งหมด</button>
+  </div>
+  <div class="flex" style="margin-bottom:12px">
+    <select id="historyFilter" onchange="renderHistory()" style="width:220px">
+      <option value="all">ทุกประเภท</option>
+      <option value="sync">🔄 ซิงค์</option>
+      <option value="compare">⚖️ เปรียบเทียบ</option>
+      <option value="lot">🏷️ Lot/Exp</option>
+      <option value="stock">📦 สต็อก</option>
+      <option value="pdf">📄 PDF</option>
+      <option value="line">🔔 LINE</option>
+      <option value="export">⬇️ ส่งออก</option>
+      <option value="system">⚙️ ระบบ</option>
+    </select>
+    <input id="historySearch" placeholder="ค้นหา..." oninput="renderHistory()" style="flex:1">
+  </div>
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<!-- ============ CALENDAR ============ -->
+<div id="tab-calendar" class="hidden">
+  <div class="cal-stats">
+    <div class="cal-stat today"><div class="v" id="calStatToday">0</div><div class="l">นัดวันนี้</div></div>
+    <div class="cal-stat week"><div class="v" id="calStatWeek">0</div><div class="l">นัดสัปดาห์นี้</div></div>
+    <div class="cal-stat"><div class="v" id="calStatUpcoming">0</div><div class="l">กำลังจะถึง</div></div>
+    <div class="cal-stat"><div class="v" id="calStatOverdue">0</div><div class="l">เลยกำหนด</div></div>
+  </div>
+
+  <div class="cal-toolbar">
+    <div class="cal-nav">
+      <button onclick="calNav('prev')">◀</button>
+      <button onclick="calNav('today')">วันนี้</button>
+      <button onclick="calNav('next')">▶</button>
+    </div>
+    <div class="cal-title" id="calTitle">—</div>
+    <div class="cal-view-tabs" style="margin-left:auto">
+      <button class="active" data-view="month" onclick="switchCalView('month')">เดือน</button>
+      <button data-view="week" onclick="switchCalView('week')">สัปดาห์</button>
+      <button data-view="list" onclick="switchCalView('list')">รายการ</button>
+    </div>
+    <button class="btn" onclick="openEventModal(null, null)">➕ เพิ่มนัด</button>
+  </div>
+
+  <div class="flex" style="margin-bottom:12px;flex-wrap:wrap">
+    <select id="calFilterType" onchange="renderCalendar()" style="width:180px">
+      <option value="all">ทุกประเภท</option>
+      <option value="customer">👤 ลูกค้า</option>
+      <option value="order">📦 สั่งของ</option>
+      <option value="pickup">💊 รับยา</option>
+      <option value="refill">🔁 ต่อใบสั่งยา</option>
+      <option value="meeting">👥 ประชุม</option>
+      <option value="other">📌 อื่นๆ</option>
+    </select>
+    <button class="btn ghost" onclick="exportCalendar('json')">📤 JSON</button>
+    <button class="btn ghost" onclick="exportCalendar('ics')">📅 ICS</button>
+    <button class="btn ghost" onclick="importCalendarFile()">📥 นำเข้า</button>
+    <button class="btn ghost" onclick="autoAddExpiryEvents()">⏰ เพิ่มจาก Lot ใกล้หมดอายุ</button>
+    <input type="file" id="calImportFile" accept=".json" style="display:none" onchange="handleCalImport(event)">
+  </div>
+
+  <div id="calViewContainer"></div>
+  <div id="calDayDetail" class="cal-day-detail"></div>
+
+  <div class="cal-legend">
+    <span><span class="dot" style="background:#3b82f6"></span>ลูกค้า</span>
+    <span><span class="dot" style="background:#f59e0b"></span>สั่งของ</span>
+    <span><span class="dot" style="background:#10b981"></span>รับยา</span>
+    <span><span class="dot" style="background:#8b5cf6"></span>ต่อใบสั่งยา</span>
+    <span><span class="dot" style="background:#ec4899"></span>ประชุม</span>
+    <span><span class="dot" style="background:#94a3b8"></span>อื่นๆ</span>
+  </div>
+</div>
+
+<!-- ============ SETTING ============ -->
+<div id="tab-setting" class="hidden">
+<div class="three">
+  <div class="card"><h3>🔗 1. เชื่อม Google Drive</h3>
+    <p style="margin:8px 0;font-size:14px">ใส่ Sheet ID แล้วกดซิงค์</p>
+    <input id="sheetId2" placeholder="Sheet ID / URL">
+    <button class="btn" style="margin-top:8px" onclick="applySheetId()">บันทึก + ซิงค์</button>
+  </div>
+  <div class="card"><h3>📥 2. นำเข้า Excel (วาง)</h3>
+    <p style="margin:8px 0;font-size:14px">Ctrl+C ใน Excel → Ctrl+V ที่นี่</p>
+    <textarea id="pasteBox" placeholder="P-1244  INTERPHARMA  10"></textarea>
+    <button class="btn" style="margin-top:8px" onclick="importPaste()">นำเข้า</button>
+  </div>
+  <div class="card shop-form"><h3>🏪 3. ข้อมูลร้าน (สำหรับ PDF)</h3>
+    <label>ชื่อร้าน</label>
+    <input id="shopName" placeholder="PPA Pharmacy Station">
+    <label>ที่อยู่</label>
+    <input id="shopAddr" placeholder="123 ถ.สุขุมวิท...">
+    <label>เบอร์โทร</label>
+    <input id="shopTel" placeholder="02-xxx-xxxx">
+    <button class="btn" style="margin-top:10px" onclick="saveShopInfo()">บันทึก</button>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h3>🔔 LINE แจ้งเตือน</h3>
+  <div class="alert info" style="font-size:13px">
+    <b>📌 หมายเหตุ:</b> LINE Notify ปิดบริการ 31 มี.ค. 2025 แล้ว — แนะนำใช้ <b>Webhook URL</b> (Make / Zapier / IFTTT)
+  </div>
+  <div class="two" style="margin-top:12px">
+    <div>
+      <label style="font-weight:700;font-size:13px;display:block;margin-bottom:4px">LINE Notify Token (ถ้ามี)</label>
+      <input id="lineToken" type="password" placeholder="xxxxxxxxxx">
+    </div>
+    <div>
+      <label style="font-weight:700;font-size:13px;display:block;margin-bottom:4px">Webhook URL (แนะนำ)</label>
+      <input id="lineWebhook" type="url" placeholder="https://hook.make.com/...">
+    </div>
+  </div>
+  <div style="margin-top:14px">
+    <label style="font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;padding:10px;background:#ecfdf5;border-radius:10px;cursor:pointer">
+      <input type="checkbox" id="lineEnabled" style="width:auto;margin:0">
+      เปิดใช้งาน LINE แจ้งเตือน
+    </label>
+  </div>
+  <label style="font-weight:700;font-size:13px;display:block;margin:14px 0 6px">แจ้งเตือนอัตโนมัติเมื่อ:</label>
+  <div class="line-rule">
+    <label><input type="checkbox" id="lineOnSyncFail" checked> ซิงค์ Drive ล้มเหลว</label>
+    <label><input type="checkbox" id="lineOnLowStock"> พบสินค้าเสี่ยงขาด (&le;5)</label>
+    <label><input type="checkbox" id="lineOnExpiry"> Lot ใกล้หมดอายุ (&le;90 วัน)</label>
+    <label><input type="checkbox" id="lineOnCompare"> มีผลเปรียบเทียบใหม่</label>
+  </div>
+  <div class="flex" style="margin-top:14px">
+    <button class="btn" onclick="saveLineConfig()">💾 บันทึก</button>
+    <button class="btn ghost" onclick="testLine()">🧪 ทดสอบส่ง</button>
+    <button class="btn ghost" onclick="showCurlLine()">📋 ดู curl</button>
+    <button class="btn ghost" onclick="quickSendLowStock()">📤 ส่งสรุปของหมด</button>
+  </div>
+  <div id="lineStatus" style="margin-top:10px;font-size:13px"></div>
+  <div id="lineCurlBox"></div>
+</div>
+
+<div class="card" style="margin-top:12px"><h3>📄 วิธีใช้</h3>
+  <p style="margin-top:8px;line-height:1.7;font-size:14px">
+    1) บันทึกเป็น .html เปิดในเบราว์เซอร์<br>
+    2) ข้อมูลโหลดจาก Google Drive อัตโนมัติ<br>
+    3) ตั้งค่าข้อมูลร้าน + LINE ในแท็บนี้<br>
+    4) กด 📄 ดาวน์โหลดรายงานเต็ม (PDF) ที่ Dashboard<br>
+    5) ดูประวัติทุกรายการในแท็บ 📜 ประวัติ<br>
+    6) เพิ่มนัดในแท็บ 📅 ปฏิทิน • Export ICS ใส่ Google Cal<br>
+    7) Snapshot, Lot/Exp, History, Calendar — เก็บใน localStorage
+  </p>
+</div>
+</div>
+
+<div class="footer">PPA Pharmacy Station v5 • Single HTML • ครบทุกฟีเจอร์</div>
+</div>
+
+<!-- Event Modal -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal-box">
+    <h3 id="eventModalTitle">➕ เพิ่มนัด</h3>
+    <input type="hidden" id="evId">
+    <label>ประเภท</label>
+    <select id="evType">
+      <option value="customer">👤 ลูกค้า</option>
+      <option value="order">📦 สั่งของ</option>
+      <option value="pickup">💊 รับยา</option>
+      <option value="refill">🔁 ต่อใบสั่งยา</option>
+      <option value="meeting">👥 ประชุม</option>
+      <option value="other">📌 อื่นๆ</option>
+    </select>
+    <label>หัวข้อ *</label>
+    <input id="evTitle" placeholder="เช่น คุณสมชาย มารับยา">
+    <label>วันที่ *</label>
+    <input id="evDate" type="date">
+    <label>เวลา</label>
+    <input id="evTime" type="time">
+    <label>รายละเอียด</label>
+    <textarea id="evNote" placeholder="เช่น เบอร์โทร, ชื่อยา, หมายเหตุ"></textarea>
+    <label style="display:flex;align-items:center;gap:6px;margin-top:10px;font-weight:400">
+      <input type="checkbox" id="evNotify" style="width:auto;margin:0" checked>
+      แจ้งเตือน LINE ล่วงหน้า 1 วัน
+    </label>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeEventModal()">ยกเลิก</button>
+      <button class="btn" onclick="saveEvent()">💾 บันทึก</button>
+    </div>
+    <div id="evDeleteBox" style="margin-top:10px;display:none">
+      <button class="btn danger" style="width:100%" onclick="deleteEvent()">🗑️ ลบนัดนี้</button>
+    </div>
+  </div>
+</div>
+<script>
+// ============ STATE ============
+let DATA = [];
+let SHEET_ID = localStorage.getItem('ppa_sheet_id') || "1nI9BT6_HMQSiuiZuH0dYVpn8MNFX8a294mMEBgW-69g";
+let LOT_DATA = JSON.parse(localStorage.getItem('ppa_lotexp') || '[]');
+let HISTORY = JSON.parse(localStorage.getItem('ppa_history') || '[]');
+let SHOP = JSON.parse(localStorage.getItem('ppa_shop') || '{"name":"PPA Pharmacy Station","addr":"","tel":""}');
+let LINE_CFG = JSON.parse(localStorage.getItem('ppa_line_config') || '{"notifyToken":"","webhookUrl":"","enabled":false,"rules":{"onSyncFail":true,"onLowStock":false,"onExpiry":false,"onCompare":false}}');
+let CAL_EVENTS = JSON.parse(localStorage.getItem('ppa_calendar') || '[]');
+let CAL_VIEW = 'month';
+let CAL_CURSOR = new Date();
+let lastCompare = null;
+let currentScanCode = null;
+let cameraStream = null;
+const HISTORY_MAX = 200;
+
+// ============ UTILITIES ============
+function downloadBlob(content, filename, mime){
+  const blob = new Blob(["\uFEFF" + content], {type: mime});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function extractSheetId(input){
+  if(!input) return input;
+  const m = String(input).match(/\/d\/([a-zA-Z0-9-_]+)/);
+  if(m) return m[1];
+  const m2 = String(input).match(/[?&]id=([a-zA-Z0-9-_]+)/);
+  if(m2) return m2[1];
+  return String(input).trim();
+}
+function escHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function tabBtn(name){
+  const map = {dash:0, stock:1, history:2, calendar:3, setting:4};
+  return document.querySelectorAll('.tabs > button')[map[name]];
+}
+
+// ============ HISTORY ============
+function logHistory(type, action, detail){
+  const entry = {id: Date.now() + Math.random(), time: new Date().toISOString(), type, action, detail: detail || {}};
+  HISTORY.unshift(entry);
+  if(HISTORY.length > HISTORY_MAX) HISTORY = HISTORY.slice(0, HISTORY_MAX);
+  try { localStorage.setItem('ppa_history', JSON.stringify(HISTORY)); } catch(e){}
+  const badge = document.getElementById('historyCount');
+  if(badge) badge.textContent = HISTORY.length;
+  if(!document.getElementById('tab-history').classList.contains('hidden')) renderHistory();
+  if(typeof renderWidgets === 'function') renderWidgets();
+}
+function renderHistory(){
+  const filter = document.getElementById('historyFilter').value;
+  const q = (document.getElementById('historySearch').value || '').toLowerCase();
+  let list = HISTORY;
+  if(filter !== 'all') list = list.filter(h => h.type === filter);
+  if(q) list = list.filter(h => (h.action + JSON.stringify(h.detail || {})).toLowerCase().includes(q));
+  const icons = {sync:'🔄',compare:'⚖️',lot:'🏷️',stock:'📦',pdf:'📄',line:'🔔',export:'⬇️',system:'⚙️'};
+  const el = document.getElementById('historyList');
+  if(list.length === 0){ el.innerHTML = '<div class="history-empty">ยังไม่มีประวัติ</div>'; return; }
+  el.innerHTML = list.map(h => {
+    const dt = new Date(h.time).toLocaleString('th-TH');
+    const detailStr = h.detail ? Object.entries(h.detail).map(([k,v]) => k + ': ' + (typeof v === 'object' ? JSON.stringify(v) : v)).join(' • ') : '';
+    return `<div class="history-item">
+      <div class="history-icon ${h.type}">${icons[h.type] || '📌'}</div>
+      <div class="history-body">
+        <div class="history-time">${escHtml(dt)}</div>
+        <div class="history-action">${escHtml(h.action)}</div>
+        ${detailStr ? `<div class="history-detail">${escHtml(detailStr)}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function clearHistory(){
+  if(!confirm('ลบประวัติทั้งหมด (' + HISTORY.length + ' รายการ)?')) return;
+  HISTORY = [];
+  localStorage.setItem('ppa_history', '[]');
+  document.getElementById('historyCount').textContent = '0';
+  renderHistory();
+  logHistory('system', 'ล้างประวัติทั้งหมด');
+}
+function exportHistory(){
+  if(HISTORY.length === 0){ alert('ยังไม่มีประวัติ'); return; }
+  const header = ['วันเวลา','ประเภท','การกระทำ','รายละเอียด'];
+  const rows = HISTORY.map(h => [new Date(h.time).toLocaleString('th-TH'), h.type, h.action, JSON.stringify(h.detail || {})]);
+  const csv = [header, ...rows].map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+  downloadBlob(csv, 'ppa_history_' + new Date().toISOString().slice(0,10) + '.csv', 'text/csv');
+  logHistory('export', 'ส่งออกประวัติ', {count: HISTORY.length});
+}
+
+// ============ CSV PARSER ============
+function parseCSV(t){
+  const rows = []; let row = [], cur = '', inQ = false;
+  for(let i = 0; i < t.length; i++){
+    const c = t[i];
+    if(c === '"'){ if(inQ && t[i+1] === '"'){ cur += '"'; i++; } else inQ = !inQ; }
+    else if(c === ',' && !inQ){ row.push(cur); cur = ''; }
+    else if(c === '\n' && !inQ){ row.push(cur); rows.push(row); row = []; cur = ''; }
+    else if(c === '\r'){ } else cur += c;
+  }
+  if(cur || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+
+// ============ COLUMN MAPPING ============
+function mapColumns(header){
+  const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
+  const find = (...keys) => {
+    for(const k of keys){
+      const nk = norm(k);
+      const idx = header.findIndex(h => norm(h).includes(nk));
+      if(idx >= 0) return idx;
+    }
+    return -1;
+  };
+  return {
+    code: find('รหัสสินค้า', 'code', 'รหัส'),
+    name: find('ชื่อสินค้า', 'name', 'ชื่อ'),
+    qty: find('จำนวนคงเหลือ', 'คงเหลือ', 'qty', 'stock'),
+    unit: find('หน่วย', 'unit'),
+    company: find('บริษัท', 'company'),
+    barcode: find('บาร์โค้ด', 'barcode'),
+    active: find('active'),
+    group: find('กลุ่ม', 'group'),
+    cost: find('ราคาทุน', 'ทุน', 'cost'),
+    price: find('ราคาปลีก', 'ราคาขาย', 'ปลีก', 'price')
+  };
+}
+
+// ============ SYNC ============
+function csvUrl(id){ return "https://docs.google.com/spreadsheets/d/" + id + "/export?format=csv&gid=0"; }
+
+async function syncDrive(){
+  const rawId = document.getElementById('sheetId').value.trim() || SHEET_ID;
+  const id = extractSheetId(rawId);
+  SHEET_ID = id;
+  document.getElementById('sheetId').value = id;
+  document.getElementById('sheetId2').value = id;
+  localStorage.setItem('ppa_sheet_id', id);
+  const lastSyncEl = document.getElementById('lastSync');
+  lastSyncEl.textContent = "กำลังซิงค์...";
+  document.getElementById('syncDot').textContent = "🟡";
+  try{
+    const res = await fetch(csvUrl(id), {cache: 'no-store'});
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const txt = await res.text();
+    if(txt.trim().startsWith('<')) throw new Error("ได้ HTML กลับมา (Sheet ไม่ได้เผยแพร่)");
+    const rows = parseCSV(txt);
+    if(rows.length < 2) throw new Error("ข้อมูลว่าง");
+    const header = rows[0];
+    const col = mapColumns(header);
+    const getIdx = (i, fallback) => i >= 0 ? i : fallback;
+    const iCode = getIdx(col.code, 1);
+    const iName = getIdx(col.name, 2);
+    const iQty  = getIdx(col.qty, 3);
+    const iUnit = getIdx(col.unit, 4);
+    const iComp = getIdx(col.company, 6);
+    const iBar  = col.barcode;
+    const iAct  = col.active;
+    const iGrp  = getIdx(col.group, 12);
+    const iCost = getIdx(col.cost, 22);
+    const iPrice= getIdx(col.price, 24);
+    const parseNum = v => { const n = parseFloat(String(v || '').replace(/[^0-9.\-]/g, '')); return isNaN(n) ? 0 : n; };
+    DATA = rows.slice(1).filter(r => r && r[iCode] && String(r[iCode]).trim()).map(r => {
+      const activeRaw = iAct >= 0 ? String(r[iAct] || '').toUpperCase() : 'TRUE';
+      return {
+        code: String(r[iCode] || '').trim(),
+        name: String(r[iName] || '').trim(),
+        qty: parseNum(r[iQty]),
+        unit: String(r[iUnit] || '').trim(),
+        company: String(r[iComp] || '').trim(),
+        barcode: iBar >= 0 ? String(r[iBar] || '').trim() : '',
+        active: activeRaw !== 'FALSE',
+        group: String(r[iGrp] || '').trim(),
+        cost: parseNum(r[iCost]),
+        price: parseNum(r[iPrice])
+      };
+    });
+    lastSyncEl.textContent = "ซิงค์สำเร็จ • " + new Date().toLocaleString('th-TH') + " • " + DATA.length + " รายการ";
+    document.getElementById('lastSyncMini').textContent = "ล่าสุด: " + new Date().toLocaleTimeString('th-TH');
+    document.getElementById('cacheBadge').classList.remove('show');
+    document.getElementById('syncDot').textContent = "🟢";
+    saveCache(); refreshAll();
+    logHistory('sync', 'ซิงค์ Drive สำเร็จ', {count: DATA.length, sheet: id});
+    const zero = DATA.filter(d => d.qty === 0).length;
+    const low = DATA.filter(d => d.qty > 0 && d.qty <= 5).length;
+    if(LINE_CFG.enabled && LINE_CFG.rules.onLowStock && (zero + low) > 0){
+      sendLineNotify('📦 PPA แจ้งเตือน:\nของหมด ' + zero + ' • เสี่ยงขาด ' + low + ' รายการ\n' + new Date().toLocaleString('th-TH'));
+    }
+  } catch(e){
+    const ok = loadCache();
+    const badge = document.getElementById('cacheBadge');
+    if(ok){ badge.classList.add('show'); lastSyncEl.textContent = "⚠️ ซิงค์ไม่สำเร็จ (" + e.message + ") — ใช้ข้อมูลเก่า"; }
+    else lastSyncEl.textContent = "⚠️ ซิงค์ไม่ได้: " + e.message + " — ใช้ข้อมูลตัวอย่าง";
+    document.getElementById('syncDot').textContent = "🟡";
+    if(DATA.length === 0) loadFallback();
+    refreshAll();
+    logHistory('sync', 'ซิงค์ Drive ล้มเหลว', {error: e.message, sheet: id, usedCache: ok});
+    if(LINE_CFG.enabled && LINE_CFG.rules.onSyncFail){
+      sendLineNotify('⚠️ PPA: ซิงค์ Drive ล้มเหลว\n' + e.message + '\n' + new Date().toLocaleString('th-TH'));
+    }
+  }
+}
+
+function saveCache(){
+  try{
+    localStorage.setItem('ppa_last_data', JSON.stringify(DATA));
+    localStorage.setItem('ppa_last_sync', new Date().toISOString());
+  } catch(e){}
+}
+function loadCache(){
+  try{
+    const raw = localStorage.getItem('ppa_last_data');
+    if(!raw) return false;
+    DATA = JSON.parse(raw);
+    const t = localStorage.getItem('ppa_last_sync');
+    if(t) document.getElementById('lastSyncMini').textContent = "Cache: " + new Date(t).toLocaleString('th-TH');
+    return true;
+  } catch(e){ return false; }
+}
+function loadFallback(){
+  DATA = [
+    {code:"P-1244", name:"INTERPHARMA MULTIVITAMIN ORANGE 20'S", qty:0, unit:"BX", price:150, cost:110, active:true},
+    {code:"P-1979", name:"(MP) Garuto 10'S", qty:1, unit:"กล่อง", price:0, cost:0, active:true},
+    {code:"P-1780", name:"(SPS) HYPERCOR 5 mg 10'S", qty:4, unit:"แผง", price:50, cost:35, active:true},
+    {code:"P-601",  name:"(V-GIFF) วี-กี๊ฟ สมุนไพรรากสามสิบ 300 มล.", qty:2, unit:"ขวด", price:175, cost:130, active:true},
+    {code:"P-547",  name:"29A OINTMENT 7.5 G", qty:18, unit:"ขวด", price:15, cost:9, active:true},
+    {code:"P-13",   name:"AIR-X MINT CHEWABLE TABLETS 10'S", qty:101, unit:"แผง", price:15, cost:10, active:true}
+  ];
+  refreshAll();
+}
+
+// ============ RENDER ============
+function refreshAll(){
+  updateKPI(); renderTable(); renderOrder(); renderCards(); renderLot(); updateStockValue();
+  renderWidgets(); renderCalendar();
+}
+function statusOf(q){ if(q === 0) return "หมดสต็อก"; if(q <= 5) return "เสี่ยงขาด"; return "ปกติ"; }
+function updateKPI(){
+  const total = DATA.length;
+  const zero = DATA.filter(d => d.qty === 0).length;
+  const low = DATA.filter(d => d.qty > 0 && d.qty <= 5).length;
+  document.getElementById('kTotal').textContent = total.toLocaleString();
+  document.getElementById('kZero').textContent = zero.toLocaleString();
+  document.getElementById('kLow').textContent = low.toLocaleString();
+  document.getElementById('kOk').textContent = (total - zero - low).toLocaleString();
+  document.getElementById('q2').textContent = "ต้องสั่ง " + zero + " รายการที่หมด + " + low + " รายการเสี่ยงขาด";
+}
+function renderCards(){
+  const zero = DATA.filter(d => d.qty === 0).length;
+  const low = DATA.filter(d => d.qty > 0 && d.qty <= 5).length;
+  const cards = [
+    {t:"ยอดขายวันนี้", d:"ยอดขาย + GP + บิล จาก POS", n:"ดูในคลัง"},
+    {t:"GP กำไร", d:"กำไรเบื้องต้น", n:"~ จากทุน"},
+    {t:"จำนวนบิล", d:"บิลวันนี้", n:"ดูเปรียบเทียบ"},
+    {t:"สินค้าเสี่ยงขาด", d:"ต้องสั่งด่วน", n: zero + " หมด • " + low + " เสี่ยง"},
+    {t:"สินค้าใกล้หมดอายุ", d:"เช็ค Lot / Exp", n:"เช็ค Lot/Exp"},
+    {t:"จัดซื้อวันนี้", d:"ใบสั่งซื้อ", n: zero + " รายการ"},
+    {t:"เปรียบเทียบพนักงาน", d:"A vs B", n:"เกิน / ขาด"},
+    {t:"นำเข้า Excel / POS", d:"วางจาก Excel", n:"ตั้งค่า"}
+  ];
+  document.getElementById('grid8').innerHTML = cards.map((c, i) => `
+    <div class="mcard" onclick="toggleDetail(${i})">
+      <h4>${c.t}</h4><p>${c.d}</p><div class="num">${c.n}</div>
+      <div class="detail" id="d${i}">${c.d} — ดูได้จากหน้า จัดการคลัง</div>
+      <div style="color:#0f9d6a;font-weight:700;margin-top:8px;font-size:13px">กดเพื่อขยาย ↓</div>
+    </div>
+  `).join('');
+}
+function toggleDetail(i){ document.getElementById('d' + i).classList.toggle('open'); }
+function renderTable(){
+  const q = (document.getElementById('search').value || '').toLowerCase();
+  const f = document.getElementById('filterStatus').value;
+  let list = DATA.filter(d => (d.code + d.name).toLowerCase().includes(q));
+  if(f === 'zero') list = list.filter(d => d.qty === 0);
+  if(f === 'low') list = list.filter(d => d.qty > 0 && d.qty <= 5);
+  if(f === 'ok') list = list.filter(d => d.qty > 5);
+  document.getElementById('tbody').innerHTML = list.slice(0, 200).map(d => `
+    <tr><td>${escHtml(d.code)}</td><td>${escHtml(d.name)}</td><td><b>${d.qty}</b></td>
+    <td>${escHtml(d.unit)}</td>
+    <td><span class="badge ${d.qty === 0 ? 'red' : d.qty <= 5 ? 'amber' : 'green'}">${statusOf(d.qty)}</span></td>
+    <td>${d.price ? d.price.toLocaleString() : '-'}</td></tr>
+  `).join('') || '<tr><td colspan="6">ไม่พบข้อมูล</td></tr>';
+}
+function renderOrder(){
+  const zero = DATA.filter(d => d.qty === 0);
+  document.getElementById('orderCount').textContent = "ทั้งหมด " + zero.length + " รายการ";
+  document.getElementById('orderBody').innerHTML = zero.slice(0, 200).map((d, i) => `
+    <tr><td><input type="checkbox" checked class="ord" data-i="${i}"></td>
+    <td>${escHtml(d.code)}</td><td>${escHtml(d.name)}</td><td>${d.qty}</td>
+    <td><input type="number" value="10" style="width:70px"></td>
+    <td>${escHtml(d.company || '-')}</td></tr>
+  `).join('');
+}
+function copyOrder(){
+  const rows = [...document.querySelectorAll('#orderBody tr')].filter(tr => tr.querySelector('.ord').checked).map(tr => {
+    const cells = tr.cells;
+    return cells[1].textContent + "  " + cells[2].textContent + "  สั่ง " + tr.querySelector('input[type=number]').value;
+  });
+  if(rows.length === 0){ alert("ยังไม่ได้เลือก"); return; }
+  navigator.clipboard.writeText(rows.join('\n')).then(() => {
+    alert("คัดลอก " + rows.length + " รายการแล้ว");
+    logHistory('export', 'คัดลอกใบสั่งซื้อ', {count: rows.length});
+  });
+}
+
+// ============ LOT/EXP ============
+function saveLot(){ try{ localStorage.setItem('ppa_lotexp', JSON.stringify(LOT_DATA)); } catch(e){} }
+function daysLeft(exp){
+  if(!exp) return 9999;
+  const d = new Date(exp); const now = new Date();
+  now.setHours(0,0,0,0); d.setHours(0,0,0,0);
+  return Math.round((d - now) / 86400000);
+}
+function autoFillLotName(){
+  const code = document.getElementById('lotCode').value.trim();
+  const found = DATA.find(d => d.code === code);
+  if(found) document.getElementById('lotName').value = found.name;
+}
+function addLot(){
+  const code = document.getElementById('lotCode').value.trim();
+  const name = document.getElementById('lotName').value.trim() || (DATA.find(d => d.code === code)?.name || '');
+  const lot = document.getElementById('lotNo').value.trim();
+  const exp = document.getElementById('lotExp').value;
+  const qty = parseFloat(document.getElementById('lotQty').value) || 0;
+  const received = document.getElementById('lotReceived').value || new Date().toISOString().slice(0,10);
+  const note = document.getElementById('lotNote').value.trim();
+  if(!code || !lot || !exp){ alert("ใส่ รหัส / Lot / Exp ให้ครบ"); return; }
+  LOT_DATA.push({code, name, lot, exp, qty, received, note});
+  LOT_DATA.sort((a,b) => new Date(a.exp) - new Date(b.exp));
+  saveLot(); renderLot();
+  document.getElementById('lotNo').value = '';
+  document.getElementById('lotQty').value = '1';
+  logHistory('lot', 'เพิ่ม Lot ใหม่', {code, lot, exp, qty});
+  alert("บันทึก Lot " + lot + " แล้ว");
+}
+function renderLot(){
+  const days = parseInt(document.getElementById('lotAlertDays')?.value || 90);
+  const filter = document.getElementById('lotFilter')?.value || 'all';
+  const q = (document.getElementById('lotSearch')?.value || '').toLowerCase();
+  const sorted = [...LOT_DATA].sort((a,b) => new Date(a.exp) - new Date(b.exp));
+  const near = LOT_DATA.filter(l => { const d = daysLeft(l.exp); return d >= 0 && d <= days; }).length;
+  const expired = LOT_DATA.filter(l => daysLeft(l.exp) < 0).length;
+  document.getElementById('lotTotal').textContent = LOT_DATA.length;
+  document.getElementById('lotNear').textContent = near;
+  document.getElementById('lotNearLabel').textContent = "ภายใน " + days + " วัน";
+  document.getElementById('lotExpired').textContent = expired;
+  let list = sorted.filter(l => (l.code + l.name + l.lot).toLowerCase().includes(q));
+  if(filter === 'near') list = list.filter(l => { const d = daysLeft(l.exp); return d >= 0 && d <= days; });
+  if(filter === 'expired') list = list.filter(l => daysLeft(l.exp) < 0);
+  if(filter === 'ok') list = list.filter(l => daysLeft(l.exp) > days);
+  document.getElementById('lotBody').innerHTML = list.map(l => {
+    const d = daysLeft(l.exp);
+    const badge = d < 0 ? '<span class="badge red">หมดอายุแล้ว</span>' : d <= days ? '<span class="badge amber">ใกล้หมด ' + d + ' วัน</span>' : '<span class="badge green">ปกติ</span>';
+    return `<tr><td>${escHtml(l.code)}</td><td>${escHtml(l.name)}</td><td>${escHtml(l.lot)}</td>
+      <td>${escHtml(l.exp)}</td><td>${d < 0 ? 'เลย ' + Math.abs(d) : d + ' วัน'}</td>
+      <td>${l.qty}</td><td>${badge}</td>
+      <td><button onclick="deleteLot(${LOT_DATA.indexOf(l)})" style="border:none;background:none;cursor:pointer">🗑️</button></td></tr>`;
+  }).join('') || '<tr><td colspan="8">ยังไม่มี Lot</td></tr>';
+}
+function deleteLot(idx){
+  if(!confirm("ลบ Lot นี้?")) return;
+  const removed = LOT_DATA[idx];
+  LOT_DATA.splice(idx, 1);
+  saveLot(); renderLot();
+  logHistory('lot', 'ลบ Lot', {code: removed.code, lot: removed.lot, exp: removed.exp});
+}
+function exportLot(type){
+  if(LOT_DATA.length === 0){ alert("ยังไม่มี Lot"); return; }
+  const header = ["รหัสสินค้า","ชื่อสินค้า","Lot No.","Exp","จำนวนใน Lot","วันที่รับเข้า","หมายเหตุ"];
+  if(type === 'csv'){
+    const csv = [header, ...LOT_DATA.map(l => [l.code, l.name, l.lot, l.exp, l.qty, l.received, l.note].map(c => '"' + String(c).replace(/"/g, '""') + '"').join(','))].join('\n');
+    downloadBlob(csv, "lot_exp_" + new Date().toISOString().slice(0,10) + ".csv", "text/csv");
+  } else if(type === 'excel'){
+    const ws = XLSX.utils.json_to_sheet(LOT_DATA);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "LotExp");
+    XLSX.writeFile(wb, "lot_exp_" + new Date().toISOString().slice(0,10) + ".xlsx");
+  } else if(type === 'json'){
+    downloadBlob(JSON.stringify(LOT_DATA, null, 2), "lot_exp.json", "application/json");
+  } else if(type === 'sheets'){
+    const tsv = [header.join('\t'), ...LOT_DATA.map(l => [l.code, l.name, l.lot, l.exp, l.qty, l.received, l.note].join('\t'))].join('\n');
+    navigator.clipboard.writeText(tsv).then(() => alert("คัดลอกแล้ว — ไปวางที่ A1"));
+  }
+  logHistory('export', 'ส่งออก Lot/Exp', {format: type, count: LOT_DATA.length});
+}
+async function importLotFile(){
+  const f = document.getElementById('lotFile').files[0];
+  if(!f){ alert("เลือกไฟล์ก่อน"); return; }
+  const ext = f.name.split('.').pop().toLowerCase();
+  try{
+    let lines = [];
+    if(ext === 'json'){
+      const arr = JSON.parse(await f.text());
+      lines = arr.map(o => [o.code || '', o.name || '', o.lot || '', o.exp || '', o.qty || 0, o.received || '', o.note || '']);
+    } else if(ext === 'xlsx' || ext === 'xls'){
+      const buf = await f.arrayBuffer();
+      const wb = XLSX.read(buf, {type: 'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const j = XLSX.utils.sheet_to_json(ws, {header: 1});
+      lines = j.slice(1).map(r => [r[0] || '', r[1] || '', r[2] || '', r[3] || '', r[4] || 0, r[5] || '', r[6] || '']);
+    } else {
+      const txt = await f.text();
+      lines = txt.split('\n').slice(1).map(l => l.split(/[\t,;]+/));
+    }
+    let n = 0;
+    lines.filter(r => r[0]).forEach(r => {
+      LOT_DATA.push({code: r[0], name: r[1] || '', lot: r[2] || '', exp: r[3] || '', qty: parseFloat(r[4]) || 0, received: r[5] || '', note: r[6] || ''});
+      n++;
+    });
+    LOT_DATA.sort((a,b) => new Date(a.exp) - new Date(b.exp));
+    saveLot(); renderLot();
+    logHistory('lot', 'นำเข้า Lot จากไฟล์', {file: f.name, count: n});
+    alert("นำเข้า " + n + " Lot แล้ว");
+  } catch(e){ alert("อ่านไฟล์ไม่ได้: " + e.message); }
+}
+function importLotPaste(){
+  const txt = document.getElementById('lotPaste').value.trim();
+  if(!txt){ alert("วางข้อมูลก่อน"); return; }
+  const lines = txt.split('\n').map(l => l.split(/[\t,;]+/)).filter(r => r[0] && !r[0].includes('รหัส'));
+  lines.forEach(r => LOT_DATA.push({code: r[0], name: r[1] || '', lot: r[2] || '', exp: r[3] || '', qty: parseFloat(r[4]) || 0, received: r[5] || '', note: r[6] || ''}));
+  LOT_DATA.sort((a,b) => new Date(a.exp) - new Date(b.exp));
+  saveLot(); renderLot();
+  logHistory('lot', 'นำเข้า Lot จากการวาง', {count: lines.length});
+  alert("นำเข้า " + lines.length + " Lot แล้ว");
+}
+
+// ============ SCAN ============
+function normalize(s){ return String(s || '').toLowerCase().replace(/[\s\-_]/g, ''); }
+function levenshtein(a, b){
+  const m = a.length, n = b.length;
+  const dp = Array.from({length: m + 1}, () => Array(n + 1).fill(0));
+  for(let i = 0; i <= m; i++) dp[i][0] = i;
+  for(let j = 0; j <= n; j++) dp[0][j] = j;
+  for(let i = 1; i <= m; i++) for(let j = 1; j <= n; j++)
+    dp[i][j] = Math.min(dp[i-1][j] + 1, dp[i][j-1] + 1, dp[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return dp[m][n];
+}
+function doScan(){
+  const q = document.getElementById('scanInput').value.trim();
+  if(!q){ document.getElementById('scanResult').innerHTML = ''; return; }
+  const nq = normalize(q);
+  let list = DATA.filter(d => d.active !== false);
+  let exact = list.filter(d => d.code.toLowerCase() === q.toLowerCase() || (d.barcode && d.barcode.includes(q)) || normalize(d.name).includes(nq));
+  let fuzzy = [];
+  if(exact.length === 0){
+    fuzzy = list.map(d => ({d, dist: Math.min(levenshtein(nq, normalize(d.name).slice(0, nq.length + 2)), levenshtein(nq, normalize(d.code)))}))
+      .filter(x => x.dist <= 2).sort((a,b) => a.dist - b.dist).slice(0, 10).map(x => x.d);
+  }
+  const show = exact.length ? exact.slice(0, 20) : fuzzy;
+  document.getElementById('scanResult').innerHTML = `
+    <div class="table-wrap" style="margin-top:10px"><table>
+    <thead><tr><th>รหัส</th><th>ชื่อ</th><th>คงเหลือ</th><th>หน่วย</th><th>ราคา</th><th></th></tr></thead>
+    <tbody>${show.map(d => `<tr><td>${escHtml(d.code)}</td><td>${escHtml(d.name)}</td><td><b>${d.qty}</b></td>
+      <td>${escHtml(d.unit)}</td><td>${d.price ? d.price.toLocaleString() : '-'}</td>
+      <td><button class="btn small" onclick="openScanDetail('${escHtml(d.code)}')">เปิด</button></td></tr>`).join('') || '<tr><td colspan="6">ไม่พบ</td></tr>'}</tbody>
+    </table></div>`;
+}
+function openScanDetail(code){
+  const d = DATA.find(x => x.code === code);
+  if(!d) return;
+  currentScanCode = code;
+  document.getElementById('scanDetail').classList.remove('hidden');
+  document.getElementById('scanDetailTitle').textContent = d.code + " — " + d.name;
+  const showCost = document.getElementById('scanShowCost').checked;
+  const showBarcode = document.getElementById('scanShowBarcode').checked;
+  const lots = LOT_DATA.filter(l => l.code === code).sort((a,b) => new Date(a.exp) - new Date(b.exp));
+  document.getElementById('scanDetailBody').innerHTML = `
+    <p>คงเหลือ <b>${d.qty} ${escHtml(d.unit)}</b> • กลุ่ม ${escHtml(d.group || '-')} • บริษัท ${escHtml(d.company || '-')}</p>
+    ${showCost ? `<p>ทุน ${d.cost ? d.cost.toLocaleString() : '-'} • ขาย ${d.price ? d.price.toLocaleString() : '-'}</p>` : ''}
+    ${showBarcode ? `<p>บาร์โค้ด: ${escHtml(d.barcode || '—')}</p>` : ''}
+    <p style="margin-top:8px"><b>Lot/Exp (${lots.length}):</b> ${lots.map(l => `${escHtml(l.lot)} Exp ${escHtml(l.exp)} (${daysLeft(l.exp)} วัน) x${l.qty}`).join(' | ') || 'ยังไม่มี Lot'}</p>`;
+  document.getElementById('scanNewQty').value = d.qty;
+  document.getElementById('scanDetail').scrollIntoView({behavior: 'smooth'});
+}
+function updateStockFromScan(){
+  if(!currentScanCode) return;
+  const d = DATA.find(x => x.code === currentScanCode);
+  if(!d) return;
+  const nv = parseFloat(document.getElementById('scanNewQty').value);
+  if(isNaN(nv)){ alert("ใส่จำนวนใหม่"); return; }
+  const old = d.qty;
+  d.qty = nv;
+  saveCache(); refreshAll(); openScanDetail(currentScanCode);
+  logHistory('stock', 'อัปเดตสต็อก', {code: d.code, old, new: nv});
+  alert("อัปเดตสต็อก " + d.code + " เป็น " + nv + " แล้ว");
+}
+function addLotFromScan(){
+  if(!currentScanCode) return;
+  document.getElementById('lotCode').value = currentScanCode;
+  autoFillLotName();
+  document.getElementById('lotNo').value = document.getElementById('scanLotNo').value;
+  document.getElementById('lotExp').value = document.getElementById('scanLotExp').value;
+  document.getElementById('lotQty').value = 1;
+  showSub('lotexp', document.querySelectorAll('.sub-tabs button')[3]);
+  alert("กรอก Lot แล้ว กดบันทึก Lot / Exp");
+}
+async function startCameraScan(){
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}});
+    cameraStream = stream;
+    document.getElementById('cameraBox').style.display = 'block';
+    const video = document.getElementById('cameraVideo');
+    video.srcObject = stream; await video.play();
+    if('BarcodeDetector' in window){
+      const det = new BarcodeDetector({formats: ['ean_13', 'ean_8', 'code_128', 'qr_code']});
+      const loop = async () => {
+        if(!cameraStream) return;
+        try{ const codes = await det.detect(video); if(codes.length){ document.getElementById('scanInput').value = codes[0].rawValue; doScan(); stopCameraScan(); return; } } catch(e){}
+        if(cameraStream) requestAnimationFrame(loop);
+      }; loop();
+    } else alert("เบราว์เซอร์ไม่รองรับสแกนอัตโนมัติ");
+  } catch(e){ alert("เปิดกล้องไม่ได้: " + e.message); }
+}
+function stopCameraScan(){ if(cameraStream){ cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; } document.getElementById('cameraBox').style.display = 'none'; }
+function updateStockValue(){
+  let cost = 0, retail = 0;
+  DATA.forEach(d => { cost += (d.cost || 0) * (d.qty || 0); retail += (d.price || 0) * (d.qty || 0); });
+  const c = document.getElementById('totalCost'); const r = document.getElementById('totalRetail');
+  if(c) c.textContent = "฿" + cost.toLocaleString(undefined, {maximumFractionDigits: 2});
+  if(r) r.textContent = "฿" + retail.toLocaleString(undefined, {maximumFractionDigits: 2});
+}
+
+// ============ NAVIGATION ============
+function showTab(name, btn){
+  document.querySelectorAll('.tabs > button').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  ['dash','stock','history','calendar','setting'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== name));
+  if(name === 'history') renderHistory();
+  if(name === 'calendar') renderCalendar();
+}
+function showSub(name, btn){
+  ['main','order','compare','lotexp','scan'].forEach(s => {
+    const el = document.getElementById('sub-' + s);
+    if(el) el.classList.toggle('hidden', s !== name);
+  });
+  document.querySelectorAll('.sub-tabs button').forEach(b => { b.classList.remove('active'); b.classList.add('ghost'); });
+  if(btn){ btn.classList.add('active'); btn.classList.remove('ghost'); }
+  if(name === 'lotexp') renderLot();
+  if(name === 'scan') updateStockValue();
+}
+function quickZero(){ showTab('stock', tabBtn('stock')); showSub('main', document.querySelectorAll('.sub-tabs button')[0]); document.getElementById('filterStatus').value = 'zero'; renderTable(); }
+function quickOrder(){ showTab('stock', tabBtn('stock')); showSub('order', document.querySelectorAll('.sub-tabs button')[1]); }
+function quickCompare(){ showTab('stock', tabBtn('stock')); showSub('compare', document.querySelectorAll('.sub-tabs button')[2]); }
+function quickLotExp(){ showTab('stock', tabBtn('stock')); showSub('lotexp', document.querySelectorAll('.sub-tabs button')[3]); }
+function quickLineTest(){ showTab('setting', tabBtn('setting')); setTimeout(testLine, 300); }
+
+// ============ COMPARE ============
+function autoSaveSnap(){
+  try{
+    localStorage.setItem('ppa_snapA', document.getElementById('snapA').value);
+    localStorage.setItem('ppa_snapB', document.getElementById('snapB').value);
+    localStorage.setItem('ppa_labelA', document.getElementById('labelA').value);
+    localStorage.setItem('ppa_labelB', document.getElementById('labelB').value);
+  } catch(e){}
+}
+function restoreSnap(){
+  try{ ['snapA','snapB','labelA','labelB'].forEach(k => { const v = localStorage.getItem('ppa_' + k); if(v) document.getElementById(k).value = v; }); } catch(e){}
+}
+function loadSample(which){
+  if(which === 'A') document.getElementById('snapA').value = "P-1244\tINTERPHARMA MULTIVITAMIN\t10\t2\t8\nP-547\t29A OINTMENT\t20\t5\t14\nP-13\tAIR-X MINT\t100\t10\t90";
+  else document.getElementById('snapB').value = "P-1244\tINTERPHARMA MULTIVITAMIN\t10\t2\t6\nP-547\t29A OINTMENT\t20\t5\t15\nP-13\tAIR-X MINT\t100\t10\t88";
+}
+function parseSnap(txt){
+  txt = txt.trim();
+  if(txt.startsWith('[')){
+    try{
+      const arr = JSON.parse(txt); const map = {};
+      arr.forEach(o => {
+        const code = o.code || o['รหัสสินค้า'] || '';
+        if(!code) return;
+        const before = parseFloat(o.before ?? o['ก่อน'] ?? 0) || 0;
+        const sold = parseFloat(o.sold ?? o['ขาย'] ?? 0) || 0;
+        const actual = parseFloat(o.actual ?? o['เหลือจริง'] ?? (before - sold)) || 0;
+        map[code] = {code, name: o.name || o['ชื่อสินค้า'] || code, before, sold, expected: before - sold, actual, variance: actual - (before - sold)};
+      });
+      return map;
+    } catch(e){}
+  }
+  const map = {};
+  txt.split('\n').forEach(l => {
+    const p = l.split(/[\t|,;]+/);
+    if(p.length >= 3){
+      const code = p[0].trim();
+      const before = parseFloat(p[2]) || 0;
+      const sold = parseFloat(p[3]) || 0;
+      const actual = parseFloat(p[4]);
+      const actVal = isNaN(actual) ? before - sold : actual;
+      map[code] = {code, name: p[1] || code, before, sold, expected: before - sold, actual: actVal, variance: actVal - (before - sold)};
+    }
+  });
+  return map;
+}
+function doCompare(){
+  autoSaveSnap();
+  const a = parseSnap(document.getElementById('snapA').value);
+  const b = parseSnap(document.getElementById('snapB').value);
+  const codes = [...new Set([...Object.keys(a), ...Object.keys(b)])];
+  if(codes.length === 0){ alert("ยังไม่มีข้อมูล"); return; }
+  lastCompare = codes.map(code => ({code, name: (a[code]?.name || b[code]?.name || ''), a: a[code] || null, b: b[code] || null}));
+  const labelA = document.getElementById('labelA').value;
+  const labelB = document.getElementById('labelB').value;
+  let overA = 0, shortA = 0, overB = 0, shortB = 0;
+  codes.forEach(code => {
+    const ra = a[code], rb = b[code];
+    if(ra){ if(ra.variance > 0) overA += ra.variance; if(ra.variance < 0) shortA += Math.abs(ra.variance); }
+    if(rb){ if(rb.variance > 0) overB += rb.variance; if(rb.variance < 0) shortB += Math.abs(rb.variance); }
+  });
+  const rows = codes.map(code => {
+    const ra = a[code], rb = b[code];
+    const va = ra ? ra.variance : 0, vb = rb ? rb.variance : 0;
+    return `<tr><td>${escHtml(code)}</td><td>${escHtml(ra?.name || rb?.name || '')}</td>
+      <td>${ra ? ra.before + ' → ' + ra.actual + ' (' + (va >= 0 ? '+' + va : va) + ')' : '-'}</td>
+      <td>${rb ? rb.before + ' → ' + rb.actual + ' (' + (vb >= 0 ? '+' + vb : vb) + ')' : '-'}</td>
+      <td><span class="badge ${va < 0 ? 'red' : va > 0 ? 'green' : ''}">${va === 0 ? 'ตรง' : va > 0 ? 'เกิน ' + va : 'ขาด ' + Math.abs(va)}</span>
+          / <span class="badge ${vb < 0 ? 'red' : vb > 0 ? 'green' : ''}">${vb === 0 ? 'ตรง' : vb > 0 ? 'เกิน ' + vb : 'ขาด ' + Math.abs(vb)}</span></td></tr>`;
+  }).join('');
+  document.getElementById('compareResult').innerHTML = `
+    <div class="vs" style="margin-top:14px">
+      <div class="card"><h3>${escHtml(labelA)}</h3><b>เกิน ${overA} • ขาด ${shortA}</b><small>ผลต่าง ${overA - shortA >= 0 ? '+' : ''}${overA - shortA}</small></div>
+      <div class="vs-mid">VS</div>
+      <div class="card"><h3>${escHtml(labelB)}</h3><b>เกิน ${overB} • ขาด ${shortB}</b><small>ผลต่าง ${overB - shortB >= 0 ? '+' : ''}${overB - shortB}</small></div>
+    </div>
+    <div class="table-wrap" style="margin-top:12px"><table>
+      <thead><tr><th>รหัส</th><th>ชื่อ</th><th>${escHtml(labelA)}</th><th>${escHtml(labelB)}</th><th>ผล</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  document.getElementById('compareResult').scrollIntoView({behavior: 'smooth'});
+  localStorage.setItem('ppa_last_compare_summary', JSON.stringify({
+    time: new Date().toISOString(), labelA, labelB, overA, shortA, overB, shortB,
+    netA: overA - shortA, netB: overB - shortB, items: codes.length
+  }));
+  logHistory('compare', 'เปรียบเทียบสต็อก', {items: codes.length, overA, shortA, overB, shortB, labelA, labelB});
+  if(LINE_CFG.enabled && LINE_CFG.rules.onCompare){
+    sendLineNotify('⚖️ PPA เปรียบเทียบ:\nA: เกิน ' + overA + ' ขาด ' + shortA + '\nB: เกิน ' + overB + ' ขาด ' + shortB);
+  }
+}
+function saveSnapshot(){
+  const name = prompt("ชื่อ Snapshot:", new Date().toLocaleDateString('th-TH'));
+  if(!name) return;
+  let list = JSON.parse(localStorage.getItem('ppa_snapshots') || '[]');
+  list.unshift({name, time: new Date().toISOString(), snapA: document.getElementById('snapA').value, snapB: document.getElementById('snapB').value, labelA: document.getElementById('labelA').value, labelB: document.getElementById('labelB').value});
+  list = list.slice(0, 20);
+  localStorage.setItem('ppa_snapshots', JSON.stringify(list));
+  logHistory('compare', 'บันทึก Snapshot', {name});
+  alert("บันทึกแล้ว"); loadSnapshotList();
+}
+function loadSnapshotList(){
+  const list = JSON.parse(localStorage.getItem('ppa_snapshots') || '[]');
+  const el = document.getElementById('snapshotList');
+  if(list.length === 0){ el.innerHTML = '<span style="font-size:13px;color:#64748b">ยังไม่มี Snapshot</span>'; return; }
+  el.innerHTML = list.map((s, i) => `<span class="snapshot-chip" onclick="applySnapshot(${i})">📂 ${escHtml(s.name)}</span>`).join('');
+}
+function applySnapshot(i){
+  const list = JSON.parse(localStorage.getItem('ppa_snapshots') || '[]');
+  const s = list[i]; if(!s) return;
+  document.getElementById('snapA').value = s.snapA;
+  document.getElementById('snapB').value = s.snapB;
+  document.getElementById('labelA').value = s.labelA;
+  document.getElementById('labelB').value = s.labelB;
+  autoSaveSnap();
+}
+async function handleFile(which){
+  const input = document.getElementById(which === 'A' ? 'fileA' : 'fileB');
+  const file = input.files[0];
+  if(!file){ alert("เลือกไฟล์ก่อน"); return; }
+  const status = document.getElementById(which === 'A' ? 'fileStatusA' : 'fileStatusB');
+  status.textContent = "กำลังอ่าน " + file.name + " ...";
+  const ext = file.name.split('.').pop().toLowerCase();
+  try{
+    let text = "";
+    if(ext === 'csv' || ext === 'txt' || ext === 'json'){
+      text = await file.text();
+      if(ext === 'json'){
+        const arr = JSON.parse(text);
+        text = (Array.isArray(arr) ? arr : arr.data || []).map(o => [o.code || '', o.name || '', o.before ?? 0, o.sold ?? 0, o.actual ?? 0].join('\t')).join('\n');
+      }
+    } else if(ext === 'xlsx' || ext === 'xls'){
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, {type: 'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const json = XLSX.utils.sheet_to_json(ws, {header: 1});
+      const start = (json[0] && (String(json[0]).includes('code') || String(json[0]).includes('รหัส'))) ? 1 : 0;
+      text = json.slice(start).map(r => [r[0] || '', r[1] || '', r[2] ?? 0, r[3] ?? 0, r[4] ?? 0].join('\t')).join('\n');
+    } else if(ext === 'pdf'){
+      const buf = await file.arrayBuffer();
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+      let allText = "";
+      for(let i = 1; i <= pdf.numPages; i++){ const page = await pdf.getPage(i); const tc = await page.getTextContent(); allText += tc.items.map(it => it.str).join(' ') + "\n"; }
+      const lines = [];
+      const regex = /(P-\d+)[\s,;]+([^\d\n]{2,60}?)[\s,;]+(\d+)[\s,;]+(\d+)[\s,;]+(\d+)/g;
+      let m; while((m = regex.exec(allText)) !== null) lines.push([m[1], m[2].trim(), m[3], m[4], m[5]].join('\t'));
+      text = lines.join('\n');
+      if(!text) throw new Error("อ่าน PDF ไม่เจอตาราง");
+    } else text = await file.text();
+    const target = which === 'A' ? document.getElementById('snapA') : document.getElementById('snapB');
+    target.value = text;
+    const count = text.split('\n').filter(l => l.trim()).length;
+    status.textContent = "✅ " + file.name + " • " + count + " แถว";
+    autoSaveSnap();
+    logHistory('compare', 'นำเข้าไฟล์ ' + which, {file: file.name, count});
+  } catch(e){ status.textContent = "❌ " + e.message; alert("อ่านไฟล์ไม่ได้: " + e.message); }
+}
+function exportCompare(type){
+  if(!lastCompare || lastCompare.length === 0){ alert("กดเปรียบเทียบก่อน"); return; }
+  const labelA = document.getElementById('labelA').value, labelB = document.getElementById('labelB').value;
+  const header = ["รหัส","ชื่อ",labelA+" ก่อน",labelA+" ขาย",labelA+" ควรเหลือ",labelA+" เหลือจริง",labelA+" ผลต่าง",labelB+" ก่อน",labelB+" ขาย",labelB+" ควรเหลือ",labelB+" เหลือจริง",labelB+" ผลต่าง"];
+  const rows = lastCompare.map(r => [r.code, r.name, r.a?.before ?? '', r.a?.sold ?? '', r.a?.expected ?? '', r.a?.actual ?? '', r.a?.variance ?? '', r.b?.before ?? '', r.b?.sold ?? '', r.b?.expected ?? '', r.b?.actual ?? '', r.b?.variance ?? '']);
+  if(type === 'csv') downloadBlob([header, ...rows].map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n'), "compare.csv", "text/csv");
+  else if(type === 'json') downloadBlob(JSON.stringify({labelA, labelB, compare: lastCompare}, null, 2), "compare.json", "application/json");
+  else if(type === 'excel'){ const ws = XLSX.utils.aoa_to_sheet([header, ...rows]); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Compare"); XLSX.writeFile(wb, "compare.xlsx"); }
+  else if(type === 'pdf'){ const {jsPDF} = window.jspdf; const doc = new jsPDF({orientation:'landscape'}); doc.text("PPA - Compare", 14, 14); let y = 30; rows.slice(0,40).forEach(r => { doc.text(String(r[0]).substring(0,12) + " | A:" + r[6] + " | B:" + r[11], 14, y); y += 5; if(y > 190){ doc.addPage(); y = 14; } }); doc.save("compare.pdf"); }
+  logHistory('export', 'ส่งออกผลเปรียบเทียบ', {format: type});
+}
+
+// ============ FULL PDF REPORT ============
+function buildReportHtml(){
+  const now = new Date();
+  const zero = DATA.filter(d => d.qty === 0);
+  const low = DATA.filter(d => d.qty > 0 && d.qty <= 5);
+  const ok = DATA.filter(d => d.qty > 5);
+  const totalCost = DATA.reduce((s,d) => s + (d.cost||0)*(d.qty||0), 0);
+  const totalRetail = DATA.reduce((s,d) => s + (d.price||0)*(d.qty||0), 0);
+  const nearExp = LOT_DATA.filter(l => { const d = daysLeft(l.exp); return d >= 0 && d <= 90; });
+  const exp = LOT_DATA.filter(l => daysLeft(l.exp) < 0);
+  return `
+    <div style="font-family:Sarabun,sans-serif;color:#1a2a3a;line-height:1.6;padding:40px;background:#fff;">
+      <div style="border-bottom:3px solid #0f9d6a;padding-bottom:16px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:flex-end;">
+        <div>
+          <div style="font-size:34px;font-weight:800;color:#0f2a44;">${escHtml(SHOP.name)}</div>
+          <div style="font-size:14px;color:#64748b;margin-top:4px;">${SHOP.addr ? escHtml(SHOP.addr) + '<br>' : ''}${SHOP.tel ? 'โทร. ' + escHtml(SHOP.tel) : ''}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:22px;font-weight:800;color:#0f9d6a;">รายงานประจำวัน</div>
+          <div style="font-size:13px;color:#64748b;margin-top:4px;">${now.toLocaleDateString('th-TH', {dateStyle:'full'})}<br>${now.toLocaleTimeString('th-TH')}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;">
+          <div style="font-size:12px;color:#64748b;">สินค้าทั้งหมด</div>
+          <div style="font-size:30px;font-weight:800;">${DATA.length}</div>
+          <div style="font-size:11px;color:#94a3b8;">รายการ</div>
+        </div>
+        <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:16px;">
+          <div style="font-size:12px;color:#b91c1c;">หมดสต็อก</div>
+          <div style="font-size:30px;font-weight:800;color:#dc2626;">${zero.length}</div>
+          <div style="font-size:11px;color:#ef4444;">ต้องสั่งซื้อ</div>
+        </div>
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:16px;">
+          <div style="font-size:12px;color:#92400e;">เสี่ยงขาด</div>
+          <div style="font-size:30px;font-weight:800;color:#d97706;">${low.length}</div>
+          <div style="font-size:11px;color:#f59e0b;">เฝ้าระวัง</div>
+        </div>
+        <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:16px;">
+          <div style="font-size:12px;color:#065f46;">ปกติ</div>
+          <div style="font-size:30px;font-weight:800;color:#059669;">${ok.length}</div>
+          <div style="font-size:11px;color:#10b981;">พร้อมขาย</div>
+        </div>
+      </div>
+      <div style="background:linear-gradient(135deg,#0f9d6a,#0b7a52);color:#fff;padding:20px;border-radius:12px;margin-bottom:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div><div style="font-size:13px;opacity:.85;">มูลค่าคงเหลือ (ราคาทุน)</div><div style="font-size:32px;font-weight:800;margin-top:4px;">฿${totalCost.toLocaleString(undefined,{maximumFractionDigits:2})}</div></div>
+        <div><div style="font-size:13px;opacity:.85;">มูลค่าคงเหลือ (ราคาปลีก)</div><div style="font-size:32px;font-weight:800;margin-top:4px;">฿${totalRetail.toLocaleString(undefined,{maximumFractionDigits:2})}</div></div>
+      </div>
+      ${zero.length > 0 ? `
+      <h2 style="font-size:18px;color:#0f2a44;border-left:4px solid #dc2626;padding-left:10px;margin:20px 0 12px;">🔴 สินค้าหมดสต็อก (${zero.length} รายการ)</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">
+        <thead><tr style="background:#fef2f2;">
+          <th style="padding:8px;text-align:left;border-bottom:2px solid #fecaca;">รหัส</th>
+          <th style="padding:8px;text-align:left;border-bottom:2px solid #fecaca;">ชื่อสินค้า</th>
+          <th style="padding:8px;text-align:right;border-bottom:2px solid #fecaca;">ราคา</th>
+          <th style="padding:8px;text-align:left;border-bottom:2px solid #fecaca;">บริษัท</th>
+        </tr></thead>
+        <tbody>${zero.slice(0,30).map(d => `<tr>
+          <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;">${escHtml(d.code)}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;">${escHtml(d.name)}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;text-align:right;">${d.price || '-'}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;">${escHtml(d.company || '-')}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+      ` : ''}
+      ${low.length > 0 ? `
+      <h2 style="font-size:18px;color:#0f2a44;border-left:4px solid #f59e0b;padding-left:10px;margin:20px 0 12px;">🟡 สินค้าเสี่ยงขาด (${low.length} รายการ)</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">
+        <thead><tr style="background:#fffbeb;">
+          <th style="padding:8px;text-align:left;border-bottom:2px solid #fde68a;">รหัส</th>
+          <th style="padding:8px;text-align:left;border-bottom:2px solid #fde68a;">ชื่อสินค้า</th>
+          <th style="padding:8px;text-align:right;border-bottom:2px solid #fde68a;">คงเหลือ</th>
+          <th style="padding:8px;text-align:right;border-bottom:2px solid #fde68a;">ราคา</th>
+        </tr></thead>
+        <tbody>${low.slice(0,30).map(d => `<tr>
+          <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;">${escHtml(d.code)}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;">${escHtml(d.name)}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;text-align:right;">${d.qty}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;text-align:right;">${d.price || '-'}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+      ` : ''}
+      ${(nearExp.length + exp.length) > 0 ? `
+      <h2 style="font-size:18px;color:#0f2a44;border-left:4px solid #8b5cf6;padding-left:10px;margin:20px 0 12px;">🏷️ Lot / Exp ที่ต้องดูแล</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">
+        <thead><tr style="background:#f5f3ff;">
+          <th style="padding:8px;text-align:left;border-bottom:2px solid #ddd6fe;">รหัส</th>
+          <th style="padding:8px;text-align:left;border-bottom:2px solid #ddd6fe;">ชื่อ</th>
+          <th style="padding:8px;text-align:left;border-bottom:2px solid #ddd6fe;">Lot</th>
+          <th style="padding:8px;text-align:left;border-bottom:2px solid #ddd6fe;">Exp</th>
+          <th style="padding:8px;text-align:right;border-bottom:2px solid #ddd6fe;">เหลือวัน</th>
+        </tr></thead>
+        <tbody>${[...exp, ...nearExp].slice(0,30).map(l => {
+          const d = daysLeft(l.exp);
+          return `<tr>
+            <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;">${escHtml(l.code)}</td>
+            <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;">${escHtml(l.name)}</td>
+            <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;">${escHtml(l.lot)}</td>
+            <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;">${escHtml(l.exp)}</td>
+            <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;text-align:right;color:${d<0?'#dc2626':'#d97706'};font-weight:700;">${d < 0 ? 'เลย ' + Math.abs(d) : d}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+      ` : ''}
+      ${lastCompare && lastCompare.length > 0 ? `
+      <h2 style="font-size:18px;color:#0f2a44;border-left:4px solid #0ea5e9;padding-left:10px;margin:20px 0 12px;">⚖️ ผลเปรียบเทียบสต็อก</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">
+        <thead><tr style="background:#f0f9ff;">
+          <th style="padding:8px;text-align:left;border-bottom:2px solid #bae6fd;">รหัส</th>
+          <th style="padding:8px;text-align:left;border-bottom:2px solid #bae6fd;">ชื่อ</th>
+          <th style="padding:8px;text-align:right;border-bottom:2px solid #bae6fd;">${escHtml(document.getElementById('labelA').value)}</th>
+          <th style="padding:8px;text-align:right;border-bottom:2px solid #bae6fd;">${escHtml(document.getElementById('labelB').value)}</th>
+        </tr></thead>
+        <tbody>${lastCompare.slice(0,40).map(r => {
+          const va = r.a?.variance ?? 0, vb = r.b?.variance ?? 0;
+          return `<tr>
+            <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;">${escHtml(r.code)}</td>
+            <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;">${escHtml(r.name)}</td>
+            <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;text-align:right;color:${va<0?'#dc2626':va>0?'#059669':'#64748b'};font-weight:700;">${va === 0 ? 'ตรง' : va > 0 ? '+' + va : va}</td>
+            <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;text-align:right;color:${vb<0?'#dc2626':vb>0?'#059669':'#64748b'};font-weight:700;">${vb === 0 ? 'ตรง' : vb > 0 ? '+' + vb : vb}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+      ` : ''}
+      <div style="margin-top:30px;padding-top:16px;border-top:2px solid #e2e8f0;text-align:center;font-size:12px;color:#94a3b8;">
+        สร้างโดย PPA Pharmacy Station • ${now.toLocaleString('th-TH')}<br>
+        ข้อมูลจาก Google Drive • ${DATA.length} รายการ • ${LOT_DATA.length} Lot
+      </div>
+    </div>
+  `;
+}
+
+async function generateFullReport(){
+  if(DATA.length === 0){ alert('ยังไม่มีข้อมูล'); return; }
+  if(typeof html2canvas === 'undefined'){ alert('html2canvas ยังโหลดไม่เสร็จ ลองรอสักครู่'); return; }
+  try{
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    const container = document.createElement('div');
+    container.style.cssText = 'position:fixed;left:-99999px;top:0;width:1240px;background:#fff;';
+    container.innerHTML = buildReportHtml();
+    document.body.appendChild(container);
+    await new Promise(r => setTimeout(r, 300));
+    const canvas = await html2canvas(container, {scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false});
+    const {jsPDF} = window.jspdf;
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const margin = 10;
+    const contentW = pageW - margin * 2;
+    const contentH = pageH - margin * 2;
+    const ppm = canvas.width / contentW;
+    const sliceH = Math.floor(contentH * ppm);
+    let y = 0, page = 0;
+    while(y < canvas.height){
+      if(page > 0) pdf.addPage();
+      const h = Math.min(sliceH, canvas.height - y);
+      const slice = document.createElement('canvas');
+      slice.width = canvas.width;
+      slice.height = h;
+      slice.getContext('2d').drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+      const dstH = h / ppm;
+      pdf.addImage(slice.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, contentW, dstH);
+      pdf.setFontSize(8); pdf.setTextColor(150);
+      pdf.text('หน้า ' + (page+1) + ' • PPA • ' + new Date().toLocaleString('th-TH'), pageW/2, pageH - 4, {align:'center'});
+      y += h; page++;
+    }
+    const fname = 'PPA_Report_' + new Date().toISOString().slice(0,10) + '.pdf';
+    pdf.save(fname);
+    document.body.removeChild(container);
+    logHistory('pdf', 'ดาวน์โหลด PDF รายงานเต็ม', {file: fname, pages: page, items: DATA.length});
+  } catch(e){
+    console.error(e);
+    alert('สร้าง PDF ไม่สำเร็จ: ' + e.message);
+  }
+}
+
+// ============ LINE ============
+function saveShopInfo(){
+  SHOP = {name: document.getElementById('shopName').value.trim() || 'PPA Pharmacy Station', addr: document.getElementById('shopAddr').value.trim(), tel: document.getElementById('shopTel').value.trim()};
+  localStorage.setItem('ppa_shop', JSON.stringify(SHOP));
+  logHistory('system', 'บันทึกข้อมูลร้าน', {name: SHOP.name});
+  alert('บันทึกข้อมูลร้านแล้ว');
+}
+function loadShopInfo(){
+  document.getElementById('shopName').value = SHOP.name || '';
+  document.getElementById('shopAddr').value = SHOP.addr || '';
+  document.getElementById('shopTel').value = SHOP.tel || '';
+}
+function saveLineConfig(){
+  LINE_CFG = {
+    notifyToken: document.getElementById('lineToken').value.trim(),
+    webhookUrl: document.getElementById('lineWebhook').value.trim(),
+    enabled: document.getElementById('lineEnabled').checked,
+    rules: {
+      onSyncFail: document.getElementById('lineOnSyncFail').checked,
+      onLowStock: document.getElementById('lineOnLowStock').checked,
+      onExpiry: document.getElementById('lineOnExpiry').checked,
+      onCompare: document.getElementById('lineOnCompare').checked
+    }
+  };
+  localStorage.setItem('ppa_line_config', JSON.stringify(LINE_CFG));
+  logHistory('system', 'บันทึกการตั้งค่า LINE', {enabled: LINE_CFG.enabled, hasToken: !!LINE_CFG.notifyToken, hasWebhook: !!LINE_CFG.webhookUrl});
+  document.getElementById('lineStatus').innerHTML = '<span style="color:#0b7a52;font-weight:700">✅ บันทึกการตั้งค่าแล้ว</span>';
+  renderWidgets();
+}
+function loadLineConfig(){
+  document.getElementById('lineToken').value = LINE_CFG.notifyToken || '';
+  document.getElementById('lineWebhook').value = LINE_CFG.webhookUrl || '';
+  document.getElementById('lineEnabled').checked = !!LINE_CFG.enabled;
+  document.getElementById('lineOnSyncFail').checked = !!LINE_CFG.rules?.onSyncFail;
+  document.getElementById('lineOnLowStock').checked = !!LINE_CFG.rules?.onLowStock;
+  document.getElementById('lineOnExpiry').checked = !!LINE_CFG.rules?.onExpiry;
+  document.getElementById('lineOnCompare').checked = !!LINE_CFG.rules?.onCompare;
+}
+async function sendLineNotify(message){
+  if(!LINE_CFG.notifyToken && !LINE_CFG.webhookUrl) return {ok: false, error: 'ยังไม่ได้ตั้งค่า LINE'};
+  const results = [];
+  if(LINE_CFG.notifyToken){
+    try{
+      const res = await fetch('https://notify-api.line.me/api/notify', {
+        method: 'POST',
+        headers: {'Authorization': 'Bearer ' + LINE_CFG.notifyToken, 'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'message=' + encodeURIComponent(message)
+      });
+      results.push({channel: 'LINE Notify', ok: res.ok, status: res.status});
+    } catch(e){ results.push({channel: 'LINE Notify', ok: false, error: e.message, cors: true}); }
+  }
+  if(LINE_CFG.webhookUrl){
+    try{
+      const res = await fetch(LINE_CFG.webhookUrl, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message, timestamp: new Date().toISOString(), source: 'PPA Dashboard'})
+      });
+      results.push({channel: 'Webhook', ok: res.ok, status: res.status});
+    } catch(e){ results.push({channel: 'Webhook', ok: false, error: e.message}); }
+  }
+  const ok = results.some(r => r.ok);
+  if(ok) localStorage.setItem('ppa_line_last_sent', new Date().toISOString());
+  logHistory('line', 'ส่ง LINE', {message: message.substring(0, 80), results});
+  renderWidgets();
+  return {ok, results};
+}
+async function testLine(){
+  const status = document.getElementById('lineStatus');
+  status.innerHTML = '⏳ กำลังส่ง...';
+  if(!LINE_CFG.notifyToken && !LINE_CFG.webhookUrl){
+    status.innerHTML = '<span style="color:#b91c1c">⚠️ ยังไม่ได้กรอก Token หรือ Webhook — กดบันทึกก่อน</span>';
+    return;
+  }
+  const result = await sendLineNotify('🧪 PPA ทดสอบ LINE\n' + new Date().toLocaleString('th-TH') + '\nถ้าเห็นข้อความนี้ = ตั้งค่าถูกต้อง');
+  if(result.ok) status.innerHTML = '<span style="color:#0b7a52;font-weight:700">✅ ส่งสำเร็จ</span>';
+  else {
+    const cors = result.results?.some(r => r.cors);
+    status.innerHTML = '<span style="color:#b91c1c">❌ ส่งไม่สำเร็จ</span>' + (cors ? ' — LINE Notify ไม่รองรับ CORS จากเบราว์เซอร์ ให้ใช้ Webhook หรือ curl' : '');
+  }
+}
+function showCurlLine(){
+  const token = LINE_CFG.notifyToken || 'YOUR_TOKEN';
+  const curl = `curl -X POST https://notify-api.line.me/api/notify \\\n  -H "Authorization: Bearer ${token}" \\\n  -F "message=ทดสอบ PPA"`;
+  document.getElementById('lineCurlBox').innerHTML = `<code class="curl">${escHtml(curl)}</code>`;
+}
+async function quickSendLowStock(){
+  const zero = DATA.filter(d => d.qty === 0).length;
+  const low = DATA.filter(d => d.qty > 0 && d.qty <= 5).length;
+  const msg = `📦 PPA สรุปของหมด\n───────────────\nหมดสต็อก: ${zero} รายการ\nเสี่ยงขาด: ${low} รายการ\nรวมต้องสั่ง: ${zero + low}\n───────────────\n${new Date().toLocaleString('th-TH')}`;
+  const result = await sendLineNotify(msg);
+  document.getElementById('lineStatus').innerHTML = result.ok ? '<span style="color:#0b7a52;font-weight:700">✅ ส่งสรุปแล้ว</span>' : '<span style="color:#b91c1c">❌ ส่งไม่สำเร็จ — ลอง Webhook</span>';
+}
+
+// ============ SETTINGS ============
+function applySheetId(){
+  const v = document.getElementById('sheetId2').value;
+  document.getElementById('sheetId').value = extractSheetId(v);
+  syncDrive();
+}
+function openSheet(){ window.open("https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/edit", "_blank"); }
+function onDriveSelect(){
+  const sel = document.getElementById('driveSelect');
+  if(sel.value === 'custom'){
+    const v = prompt("วาง Sheet ID หรือลิงก์:");
+    if(v){ const id = extractSheetId(v); document.getElementById('sheetId').value = id; document.getElementById('sheetId2').value = id; syncDrive(); }
+    else sel.value = SHEET_ID;
+  } else {
+    document.getElementById('sheetId').value = sel.value;
+    document.getElementById('sheetId2').value = sel.value;
+    syncDrive();
+  }
+}
+function importPaste(){
+  const txt = document.getElementById('pasteBox').value.trim();
+  if(!txt){ alert("วางข้อมูลก่อน"); return; }
+  const lines = txt.split('\n');
+  const newData = [];
+  lines.forEach(l => {
+    const p = l.split(/[\t|,;]+/);
+    if(p.length >= 2) newData.push({code: p[0].trim(), name: p[1].trim(), qty: parseFloat(p[2]) || 0, unit: p[5] || '', price: 0, cost: 0, active: true});
+  });
+  if(newData.length){
+    DATA = newData;
+    saveCache(); refreshAll();
+    logHistory('stock', 'นำเข้าจากการวาง Excel', {count: newData.length});
+    alert("นำเข้า " + newData.length + " รายการแล้ว");
+  }
+}
+
+// ============ WIDGETS ============
+function renderWidgets(){
+  const grid = document.getElementById('widgetsGrid');
+  if(!grid) return;
+  const zero = DATA.filter(d => d.qty === 0).length;
+  const low = DATA.filter(d => d.qty > 0 && d.qty <= 5).length;
+  const expired = LOT_DATA.filter(l => daysLeft(l.exp) < 0).length;
+  const nearExp = LOT_DATA.filter(l => { const d = daysLeft(l.exp); return d >= 0 && d <= 90; }).length;
+  const totalItems = Math.max(1, DATA.length);
+  const totalLots = Math.max(1, LOT_DATA.length);
+  let score = 100 - (zero / totalItems) * 50 - (low / totalItems) * 20 - (expired / totalLots) * 40 - (nearExp / totalLots) * 10;
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  const scoreColor = score >= 80 ? '#10b981' : score >= 50 ? '#f59e0b' : '#dc2626';
+  const scoreLabel = score >= 80 ? 'สุขภาพดี' : score >= 50 ? 'ต้องปรับปรุง' : 'ต้องแก้ไขด่วน';
+  const circumference = 2 * Math.PI * 50;
+  const offset = circumference - (score / 100) * circumference;
+
+  const recent = HISTORY.slice(0, 5);
+  const historyIcons = {sync:'🔄',compare:'⚖️',lot:'🏷️',stock:'📦',pdf:'📄',line:'🔔',export:'⬇️',system:'⚙️'};
+  const historyBg = {sync:'#dbeafe',compare:'#ede9fe',lot:'#fce7f3',stock:'#dcfce7',pdf:'#fef3c7',line:'#ccfbf1',export:'#e0e7ff',system:'#f1f5f9'};
+  const expiryList = LOT_DATA.filter(l => daysLeft(l.exp) <= 90).sort((a,b) => new Date(a.exp) - new Date(b.exp)).slice(0, 4);
+  let lastCmp = null;
+  try { lastCmp = JSON.parse(localStorage.getItem('ppa_last_compare_summary') || 'null'); } catch(e){}
+  const lineOn = LINE_CFG.enabled && (LINE_CFG.notifyToken || LINE_CFG.webhookUrl);
+  const lineLast = localStorage.getItem('ppa_line_last_sent');
+  const rulesList = [
+    LINE_CFG.rules?.onSyncFail && 'sync',
+    LINE_CFG.rules?.onLowStock && 'low',
+    LINE_CFG.rules?.onExpiry && 'expiry',
+    LINE_CFG.rules?.onCompare && 'compare'
+  ].filter(Boolean).join(', ') || 'ไม่มี';
+  const zeroList = DATA.filter(d => d.qty === 0);
+  const reorderList = zeroList.slice(0, 4);
+
+  grid.innerHTML = `
+    <div class="widget">
+      <div class="widget-head">
+        <div class="widget-title">💊 Health Score</div>
+        <span class="widget-action" onclick="quickZero()">ดูของหมด →</span>
+      </div>
+      <div class="widget-body" style="align-items:center;justify-content:center">
+        <div class="health-circle">
+          <svg width="120" height="120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="${scoreColor}" stroke-width="10" stroke-dasharray="${circumference.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" stroke-linecap="round"/>
+          </svg>
+          <div class="score"><b style="color:${scoreColor}">${score}</b><small>/100</small></div>
+        </div>
+        <div class="health-label" style="color:${scoreColor}">${scoreLabel}</div>
+        <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;line-height:1.6">${zero} หมด • ${low} เสี่ยง<br>${expired} หมดอายุ • ${nearExp} ใกล้หมดอายุ</div>
+      </div>
+    </div>
+    <div class="widget">
+      <div class="widget-head">
+        <div class="widget-title">📜 กิจกรรมล่าสุด</div>
+        <span class="widget-action" onclick="showTab('history', tabBtn('history'))">ดูทั้งหมด →</span>
+      </div>
+      <div class="widget-body">
+        ${recent.length ? recent.map(h => {
+          const t = new Date(h.time).toLocaleTimeString('th-TH', {hour:'2-digit',minute:'2-digit'});
+          return `<div class="mini-item">
+            <div class="ico" style="background:${historyBg[h.type] || '#f1f5f9'}">${historyIcons[h.type] || '📌'}</div>
+            <div class="txt" title="${escHtml(h.action)}">${escHtml(h.action)}</div>
+            <div class="t">${t}</div>
+          </div>`;
+        }).join('') : '<div class="empty-msg">ยังไม่มีกิจกรรม</div>'}
+      </div>
+    </div>
+    <div class="widget">
+      <div class="widget-head">
+        <div class="widget-title">🏷️ Lot ใกล้หมดอายุ</div>
+        <span class="widget-action" onclick="quickLotExp()">ดูทั้งหมด →</span>
+      </div>
+      <div class="widget-body">
+        ${expiryList.length ? expiryList.map(l => {
+          const d = daysLeft(l.exp);
+          const bg = d < 0 ? '#fef2f2' : d <= 30 ? '#fef2f2' : '#fffbeb';
+          const color = d < 0 ? '#dc2626' : d <= 30 ? '#dc2626' : '#d97706';
+          return `<div class="mini-item" style="background:${bg}">
+            <div class="ico" style="background:#fff">${d < 0 ? '⛔' : '⏳'}</div>
+            <div class="txt" title="${escHtml(l.name)}">${escHtml(l.name)}<br><small style="color:var(--muted);font-size:10px">${escHtml(l.lot)} • ${escHtml(l.exp)}</small></div>
+            <div class="t" style="color:${color}">${d < 0 ? 'หมดอายุ' : d + ' วัน'}</div>
+          </div>`;
+        }).join('') : '<div class="empty-msg">✅ ไม่มี Lot ใกล้หมดอายุ</div>'}
+      </div>
+    </div>
+    <div class="widget">
+      <div class="widget-head">
+        <div class="widget-title">⚖️ เปรียบเทียบล่าสุด</div>
+        <span class="widget-action" onclick="quickCompare()">ใหม่ →</span>
+      </div>
+      <div class="widget-body" style="justify-content:center">
+        ${lastCmp ? `
+          <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:8px">${new Date(lastCmp.time).toLocaleString('th-TH')}</div>
+          <div class="compare-pair">
+            <div class="compare-box">
+              <div class="l">${escHtml(lastCmp.labelA)}</div>
+              <div class="v ${lastCmp.netA >= 0 ? 'green' : 'red'}">${lastCmp.netA >= 0 ? '+' : ''}${lastCmp.netA}</div>
+              <div class="sub">เกิน ${lastCmp.overA} • ขาด ${lastCmp.shortA}</div>
+            </div>
+            <div class="compare-box">
+              <div class="l">${escHtml(lastCmp.labelB)}</div>
+              <div class="v ${lastCmp.netB >= 0 ? 'green' : 'red'}">${lastCmp.netB >= 0 ? '+' : ''}${lastCmp.netB}</div>
+              <div class="sub">เกิน ${lastCmp.overB} • ขาด ${lastCmp.shortB}</div>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px">${lastCmp.items} รายการ</div>
+        ` : '<div class="empty-msg">ยังไม่มีการเปรียบเทียบ<br><button class="btn small" style="margin-top:8px" onclick="quickCompare()">เปรียบเทียบเลย</button></div>'}
+      </div>
+    </div>
+    <div class="widget">
+      <div class="widget-head">
+        <div class="widget-title">🔔 LINE แจ้งเตือน</div>
+        <span class="widget-action" onclick="showTab('setting', tabBtn('setting'))">ตั้งค่า →</span>
+      </div>
+      <div class="widget-body">
+        <div class="line-status-row">
+          <span>สถานะ</span>
+          <span style="display:flex;align-items:center;gap:6px;font-weight:700;color:${lineOn ? '#0b7a52' : '#64748b'}">
+            <span class="line-status-dot ${lineOn ? 'on' : 'off'}"></span>${lineOn ? 'พร้อมใช้งาน' : 'ปิด'}
+          </span>
+        </div>
+        <div class="line-status-row"><span>Notify Token</span><span>${LINE_CFG.notifyToken ? '✅' : '—'}</span></div>
+        <div class="line-status-row"><span>Webhook</span><span>${LINE_CFG.webhookUrl ? '✅' : '—'}</span></div>
+        <div class="line-status-row"><span>กฎ</span><span style="font-size:11px;max-width:60%;text-align:right">${rulesList}</span></div>
+        <div class="line-status-row"><span>ส่งล่าสุด</span><span style="font-size:11px">${lineLast ? new Date(lineLast).toLocaleString('th-TH', {dateStyle:'short',timeStyle:'short'}) : 'ยังไม่เคย'}</span></div>
+        <button class="btn ghost small" style="margin-top:4px" onclick="quickLineTest()">🧪 ทดสอบส่ง</button>
+      </div>
+    </div>
+    <div class="widget">
+      <div class="widget-head">
+        <div class="widget-title">🛒 ต้องสั่งด่วน</div>
+        <span class="widget-action" onclick="quickOrder()">ใบสั่งซื้อ →</span>
+      </div>
+      <div class="widget-body">
+        ${reorderList.length ? reorderList.map(d => `
+          <div class="reorder-row">
+            <div class="name" title="${escHtml(d.name)}">${escHtml(d.name)}</div>
+            <div class="qty">${d.qty}</div>
+          </div>
+        `).join('') : '<div class="empty-msg">✅ ไม่มีสินค้าหมด</div>'}
+        ${zeroList.length > reorderList.length ? `<div style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px;font-weight:700">และอีก ${zeroList.length - reorderList.length} รายการ</div>` : ''}
+      </div>
+    </div>
+    ${calendarWidgetHtml()}
+  `;
+}
+
+// ============ CALENDAR ============
+function calSave(){ try { localStorage.setItem('ppa_calendar', JSON.stringify(CAL_EVENTS)); } catch(e){} }
+function calDateKey(d){
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+  return y + '-' + m + '-' + day;
+}
+function calTodayKey(){ return calDateKey(new Date()); }
+function calParseDate(key){ const [y,m,d] = key.split('-').map(Number); return new Date(y, m-1, d); }
+function calFormatDate(key){
+  const d = calParseDate(key);
+  const days = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+  const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  return days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + (d.getFullYear()+543);
+}
+function calEventsOn(dateKey){
+  const typeFilter = document.getElementById('calFilterType')?.value || 'all';
+  return CAL_EVENTS.filter(e => {
+    if(typeFilter !== 'all' && e.type !== typeFilter) return false;
+    return e.date === dateKey;
+  }).sort((a,b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+}
+function calNav(dir){
+  if(CAL_VIEW === 'month'){
+    if(dir === 'prev') CAL_CURSOR.setMonth(CAL_CURSOR.getMonth() - 1);
+    else if(dir === 'next') CAL_CURSOR.setMonth(CAL_CURSOR.getMonth() + 1);
+    else CAL_CURSOR = new Date();
+  } else if(CAL_VIEW === 'week'){
+    if(dir === 'prev') CAL_CURSOR.setDate(CAL_CURSOR.getDate() - 7);
+    else if(dir === 'next') CAL_CURSOR.setDate(CAL_CURSOR.getDate() + 7);
+    else CAL_CURSOR = new Date();
+  }
+  renderCalendar();
+}
+function switchCalView(v){
+  CAL_VIEW = v;
+  document.querySelectorAll('.cal-view-tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  renderCalendar();
+}
+function renderCalendar(){
+  const container = document.getElementById('calViewContainer');
+  if(!container) return;
+  updateCalStats();
+  const todayCount = CAL_EVENTS.filter(e => e.date === calTodayKey()).length;
+  const badge = document.getElementById('calendarTodayBadge');
+  if(badge){ badge.textContent = todayCount; badge.style.display = todayCount ? 'inline-block' : 'none'; }
+  if(CAL_VIEW === 'month') renderMonthView(container);
+  else if(CAL_VIEW === 'week') renderWeekView(container);
+  else renderListView(container);
+  document.getElementById('calDayDetail')?.classList.remove('show');
+}
+function updateCalStats(){
+  const today = calTodayKey();
+  const now = new Date();
+  const weekStart = new Date(now); weekStart.setDate(now.getDate() - now.getDay()); weekStart.setHours(0,0,0,0);
+  const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6); weekEnd.setHours(23,59,59);
+  let todayCount = 0, weekCount = 0, upcoming = 0, overdue = 0;
+  CAL_EVENTS.forEach(e => {
+    const d = calParseDate(e.date);
+    if(e.date === today) todayCount++;
+    if(d >= weekStart && d <= weekEnd) weekCount++;
+    if(d > now && e.date !== today) upcoming++;
+    if(d < new Date(now.getFullYear(), now.getMonth(), now.getDate()) && !e.done) overdue++;
+  });
+  document.getElementById('calStatToday').textContent = todayCount;
+  document.getElementById('calStatWeek').textContent = weekCount;
+  document.getElementById('calStatUpcoming').textContent = upcoming;
+  document.getElementById('calStatOverdue').textContent = overdue;
+}
+function renderMonthView(container){
+  const year = CAL_CURSOR.getFullYear(), month = CAL_CURSOR.getMonth();
+  const months = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  document.getElementById('calTitle').textContent = months[month] + ' ' + (year + 543);
+  const firstDay = new Date(year, month, 1);
+  const startDay = firstDay.getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const prevDays = new Date(year, month, 0).getDate();
+  const todayKey = calTodayKey();
+  let cells = [];
+  for(let i = startDay - 1; i >= 0; i--){ cells.push({date: new Date(year, month - 1, prevDays - i), other: true}); }
+  for(let i = 1; i <= daysInMonth; i++){ cells.push({date: new Date(year, month, i), other: false}); }
+  while(cells.length % 7 !== 0 || cells.length < 42){
+    const last = cells[cells.length - 1].date;
+    const next = new Date(last); next.setDate(last.getDate() + 1);
+    cells.push({date: next, other: true});
+    if(cells.length >= 42) break;
+  }
+  const weekdays = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+  let html = '<div class="cal-month"><div class="cal-weekdays">';
+  weekdays.forEach((w, i) => html += `<div class="${i === 0 ? 'sun' : ''}">${w}</div>`);
+  html += '</div><div class="cal-grid">';
+  cells.forEach(c => {
+    const key = calDateKey(c.date);
+    const events = calEventsOn(key);
+    const isToday = key === todayKey;
+    const cls = ['cal-day'];
+    if(c.other) cls.push('other');
+    if(isToday) cls.push('today');
+    if(c.date.getDay() === 0) cls.push('sun');
+    if(c.date.getDay() === 6) cls.push('sat');
+    html += `<div class="${cls.join(' ')}" onclick="showDayDetail('${key}')">
+      <span class="cal-day-num">${c.date.getDate()}</span>
+      <div class="cal-events">
+        ${events.slice(0, 3).map(e => `<div class="cal-event ${e.type}" onclick="event.stopPropagation();openEventModal('${e.id}')" title="${escHtml(e.title)}">${e.time ? e.time + ' ' : ''}${escHtml(e.title)}</div>`).join('')}
+        ${events.length > 3 ? `<div class="cal-event-more">+${events.length - 3} เพิ่มเติม</div>` : ''}
+      </div>
+    </div>`;
+  });
+  html += '</div></div>';
+  container.innerHTML = html;
+}
+function renderWeekView(container){
+  const start = new Date(CAL_CURSOR);
+  start.setDate(start.getDate() - start.getDay());
+  const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const end = new Date(start); end.setDate(start.getDate() + 6);
+  document.getElementById('calTitle').textContent = start.getDate() + ' ' + months[start.getMonth()] + ' - ' + end.getDate() + ' ' + months[end.getMonth()] + ' ' + (start.getFullYear()+543);
+  const todayKey = calTodayKey();
+  const days = [];
+  for(let i = 0; i < 7; i++){ const d = new Date(start); d.setDate(start.getDate() + i); days.push(d); }
+  const weekdays = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+  let html = '<div class="cal-week"><div class="cal-week-head">';
+  days.forEach(d => {
+    const isToday = calDateKey(d) === todayKey;
+    html += `<div class="${isToday ? 'today' : ''}">${weekdays[d.getDay()]}<br><b style="font-size:16px">${d.getDate()}</b></div>`;
+  });
+  html += '</div><div class="cal-week-body">';
+  days.forEach(d => {
+    const key = calDateKey(d);
+    const events = calEventsOn(key);
+    const isToday = key === todayKey;
+    html += `<div class="cal-week-col ${isToday ? 'today' : ''}">`;
+    if(events.length === 0) html += `<div class="cal-week-empty">—</div>`;
+    else events.forEach(e => {
+      html += `<div class="cal-week-item ${e.type}" onclick="openEventModal('${e.id}')" title="${escHtml(e.title)}">${e.time ? `<div class="time">${e.time}</div>` : ''}${escHtml(e.title)}</div>`;
+    });
+    html += '</div>';
+  });
+  html += '</div></div>';
+  container.innerHTML = html;
+}
+function renderListView(container){
+  const todayKey = calTodayKey();
+  const now = new Date();
+  document.getElementById('calTitle').textContent = 'รายการนัดทั้งหมด';
+  const typeFilter = document.getElementById('calFilterType')?.value || 'all';
+  let events = CAL_EVENTS.filter(e => typeFilter === 'all' || e.type === typeFilter);
+  events.sort((a,b) => (a.date + (a.time || '99:99')).localeCompare(b.date + (b.time || '99:99')));
+  if(events.length === 0){
+    container.innerHTML = '<div class="empty-msg">ยังไม่มีนัด<br><button class="btn" style="margin-top:12px" onclick="openEventModal(null, \'' + todayKey + '\')">➕ เพิ่มนัดแรก</button></div>';
+    return;
+  }
+  const groups = {};
+  events.forEach(e => { if(!groups[e.date]) groups[e.date] = []; groups[e.date].push(e); });
+  const icons = {customer:'👤',order:'📦',pickup:'💊',refill:'🔁',meeting:'👥',other:'📌'};
+  let html = '';
+  Object.keys(groups).sort().forEach(dateKey => {
+    const dateObj = calParseDate(dateKey);
+    const isPast = dateObj < new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const isToday = dateKey === todayKey;
+    html += `<div class="cal-list-group" style="${isPast ? 'opacity:.6' : ''}">
+      <div class="cal-list-date">
+        <span>${calFormatDate(dateKey)}</span>
+        ${isToday ? '<span class="badge-today">วันนี้</span>' : ''}
+        ${isPast ? '<span class="badge red" style="font-size:10px">ผ่านมา</span>' : ''}
+      </div>`;
+    groups[dateKey].forEach(e => {
+      html += `<div class="cal-list-item" onclick="openEventModal('${e.id}')">
+        <div class="cal-list-time">${e.time || '—'}</div>
+        <div class="cal-list-icon">${icons[e.type] || '📌'}</div>
+        <div class="cal-list-body">
+          <div class="cal-list-title">${escHtml(e.title)}</div>
+          ${e.note ? `<div class="cal-list-detail">${escHtml(e.note)}</div>` : ''}
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+function showDayDetail(dateKey){
+  const detail = document.getElementById('calDayDetail');
+  if(!detail) return;
+  const events = CAL_EVENTS.filter(e => e.date === dateKey).sort((a,b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+  const icons = {customer:'👤',order:'📦',pickup:'💊',refill:'🔁',meeting:'👥',other:'📌'};
+  detail.innerHTML = `
+    <h4>📅 ${calFormatDate(dateKey)} — ${events.length} นัด</h4>
+    ${events.length === 0 ? '<p style="color:#64748b;font-size:13px;margin-bottom:12px">ยังไม่มีนัดในวันนี้</p>' : ''}
+    ${events.map(e => `
+      <div class="event-row ${e.type}">
+        <div class="e-time">${e.time || '—'}</div>
+        <div class="e-body">
+          <div class="e-title">${icons[e.type] || '📌'} ${escHtml(e.title)}</div>
+          ${e.note ? `<div class="e-detail">${escHtml(e.note)}</div>` : ''}
+        </div>
+        <div class="e-actions">
+          <button onclick="openEventModal('${e.id}')" title="แก้ไข">✏️</button>
+          <button onclick="quickDeleteEvent('${e.id}')" title="ลบ">🗑️</button>
+        </div>
+      </div>
+    `).join('')}
+    <button class="btn" style="margin-top:8px" onclick="openEventModal(null, '${dateKey}')">➕ เพิ่มนัดในวันนี้</button>
+  `;
+  detail.classList.add('show');
+  detail.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+function openEventModal(id, dateKey){
+  const modal = document.getElementById('eventModal');
+  const titleEl = document.getElementById('eventModalTitle');
+  const delBox = document.getElementById('evDeleteBox');
+  if(id){
+    const ev = CAL_EVENTS.find(e => e.id === id);
+    if(!ev) return;
+    titleEl.textContent = '✏️ แก้ไขนัด';
+    document.getElementById('evId').value = ev.id;
+    document.getElementById('evType').value = ev.type;
+    document.getElementById('evTitle').value = ev.title;
+    document.getElementById('evDate').value = ev.date;
+    document.getElementById('evTime').value = ev.time || '';
+    document.getElementById('evNote').value = ev.note || '';
+    document.getElementById('evNotify').checked = ev.notify !== false;
+    delBox.style.display = 'block';
+  } else {
+    titleEl.textContent = '➕ เพิ่มนัด';
+    document.getElementById('evId').value = '';
+    document.getElementById('evType').value = 'customer';
+    document.getElementById('evTitle').value = '';
+    document.getElementById('evDate').value = dateKey || calTodayKey();
+    document.getElementById('evTime').value = '';
+    document.getElementById('evNote').value = '';
+    document.getElementById('evNotify').checked = true;
+    delBox.style.display = 'none';
+  }
+  modal.classList.add('show');
+}
+function closeEventModal(){ document.getElementById('eventModal').classList.remove('show'); }
+function saveEvent(){
+  const id = document.getElementById('evId').value;
+  const title = document.getElementById('evTitle').value.trim();
+  const date = document.getElementById('evDate').value;
+  if(!title || !date){ alert('ต้องใส่หัวข้อและวันที่'); return; }
+  const ev = {
+    id: id || ('ev_' + Date.now() + '_' + Math.random().toString(36).slice(2,6)),
+    type: document.getElementById('evType').value,
+    title, date,
+    time: document.getElementById('evTime').value,
+    note: document.getElementById('evNote').value.trim(),
+    notify: document.getElementById('evNotify').checked,
+    created: id ? CAL_EVENTS.find(e => e.id === id)?.created : new Date().toISOString()
+  };
+  if(id){
+    const idx = CAL_EVENTS.findIndex(e => e.id === id);
+    if(idx >= 0) CAL_EVENTS[idx] = ev;
+    logHistory('system', 'แก้ไขนัด', {title, date});
+  } else {
+    CAL_EVENTS.push(ev);
+    logHistory('system', 'เพิ่มนัดใหม่', {title, date, type: ev.type});
+  }
+  calSave(); closeEventModal(); renderCalendar(); renderWidgets();
+}
+function deleteEvent(){
+  const id = document.getElementById('evId').value;
+  if(!id) return;
+  quickDeleteEvent(id);
+}
+function quickDeleteEvent(id){
+  const ev = CAL_EVENTS.find(e => e.id === id);
+  if(!ev) return;
+  if(!confirm('ลบนัด "' + ev.title + '" ?')) return;
+  CAL_EVENTS = CAL_EVENTS.filter(e => e.id !== id);
+  calSave(); closeEventModal(); renderCalendar(); renderWidgets();
+  logHistory('system', 'ลบนัด', {title: ev.title, date: ev.date});
+}
+function autoAddExpiryEvents(){
+  if(LOT_DATA.length === 0){ alert('ยังไม่มี Lot/Exp ในคลัง'); return; }
+  const nearExp = LOT_DATA.filter(l => { const d = daysLeft(l.exp); return d >= 0 && d <= 90; });
+  if(nearExp.length === 0){ alert('ไม่มี Lot ใกล้หมดอายุ (≤90 วัน)'); return; }
+  let added = 0;
+  nearExp.forEach(l => {
+    const exists = CAL_EVENTS.some(e => e.type === 'other' && e.title.includes(l.lot) && e.date === l.exp);
+    if(exists) return;
+    CAL_EVENTS.push({
+      id: 'ev_auto_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+      type: 'other',
+      title: '⏰ ตรวจ Lot ' + l.lot + ' — ' + l.name,
+      date: l.exp, time: '09:00',
+      note: 'Exp ' + l.exp + ' • จำนวน ' + l.qty + ' • ' + (daysLeft(l.exp)) + ' วัน',
+      notify: true, created: new Date().toISOString()
+    });
+    added++;
+  });
+  if(added > 0){
+    calSave(); renderCalendar(); renderWidgets();
+    logHistory('system', 'เพิ่มนัดจาก Lot อัตโนมัติ', {count: added});
+    alert('เพิ่ม ' + added + ' นัดจาก Lot ใกล้หมดอายุ');
+  } else alert('มีนัดสำหรับ Lot เหล่านี้อยู่แล้ว');
+}
+function exportCalendar(format){
+  if(CAL_EVENTS.length === 0){ alert('ยังไม่มีนัด'); return; }
+  if(format === 'json'){
+    downloadBlob(JSON.stringify(CAL_EVENTS, null, 2), 'calendar_' + new Date().toISOString().slice(0,10) + '.json', 'application/json');
+    logHistory('export', 'ส่งออกปฏิทิน JSON', {count: CAL_EVENTS.length});
+  } else if(format === 'ics'){
+    const pad = n => String(n).padStart(2,'0');
+    const fmt = dt => dt.getFullYear() + pad(dt.getMonth()+1) + pad(dt.getDate()) + 'T' + pad(dt.getHours()) + pad(dt.getMinutes()) + '00';
+    const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PPA//Calendar//TH','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+    CAL_EVENTS.forEach(e => {
+      const d = calParseDate(e.date);
+      const [hh,mm] = (e.time || '09:00').split(':').map(Number);
+      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh || 9, mm || 0);
+      const end = new Date(start); end.setHours(end.getHours() + 1);
+      lines.push('BEGIN:VEVENT','UID:' + e.id + '@ppa.local','DTSTAMP:' + fmt(new Date()),'DTSTART:' + fmt(start),'DTEND:' + fmt(end),'SUMMARY:' + (e.title || '').replace(/[\n\r]/g, ' '),'DESCRIPTION:' + (e.note || '').replace(/[\n\r]/g, '\\n'),'END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    downloadBlob(lines.join('\r\n'), 'calendar_' + new Date().toISOString().slice(0,10) + '.ics', 'text/calendar');
+    logHistory('export', 'ส่งออกปฏิทิน ICS', {count: CAL_EVENTS.length});
+  }
+}
+function importCalendarFile(){ document.getElementById('calImportFile').click(); }
+function handleCalImport(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const arr = JSON.parse(e.target.result);
+      if(!Array.isArray(arr)) throw new Error('ไฟล์ต้องเป็น array');
+      let added = 0;
+      arr.forEach(item => {
+        if(!item.title || !item.date) return;
+        CAL_EVENTS.push({
+          id: 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+          type: item.type || 'other', title: item.title, date: item.date,
+          time: item.time || '', note: item.note || '',
+          notify: item.notify !== false, created: new Date().toISOString()
+        });
+        added++;
+      });
+      calSave(); renderCalendar(); renderWidgets();
+      logHistory('system', 'นำเข้าปฏิทิน', {count: added});
+      alert('นำเข้า ' + added + ' นัดแล้ว');
+    } catch(err){ alert('อ่านไฟล์ไม่ได้: ' + err.message); }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+async function sendCalendarLineReminder(){
+  if(!LINE_CFG.enabled) return;
+  if(!(LINE_CFG.notifyToken || LINE_CFG.webhookUrl)) return;
+  const today = calTodayKey();
+  const tomorrow = calDateKey(new Date(Date.now() + 86400000));
+  const todayEvents = CAL_EVENTS.filter(e => e.date === today && e.notify);
+  const tomEvents = CAL_EVENTS.filter(e => e.date === tomorrow && e.notify);
+  if(todayEvents.length === 0 && tomEvents.length === 0) return;
+  let msg = '📅 PPA ปฏิทินนัด\n';
+  if(todayEvents.length) msg += '\n🔴 วันนี้ (' + todayEvents.length + '):\n' + todayEvents.map(e => '• ' + (e.time || '') + ' ' + e.title).join('\n');
+  if(tomEvents.length) msg += '\n\n🟡 พรุ่งนี้ (' + tomEvents.length + '):\n' + tomEvents.map(e => '• ' + (e.time || '') + ' ' + e.title).join('\n');
+  await sendLineNotify(msg);
+}
+function calendarWidgetHtml(){
+  const today = calTodayKey();
+  const tomorrow = calDateKey(new Date(Date.now() + 86400000));
+  const todayEvents = CAL_EVENTS.filter(e => e.date === today);
+  const tomEvents = CAL_EVENTS.filter(e => e.date === tomorrow);
+  const icons = {customer:'👤',order:'📦',pickup:'💊',refill:'🔁',meeting:'👥',other:'📌'};
+  return `
+    <div class="widget">
+      <div class="widget-head">
+        <div class="widget-title">📅 นัดวันนี้/พรุ่งนี้</div>
+        <span class="widget-action" onclick="showTab('calendar', tabBtn('calendar'))">ดูปฏิทิน →</span>
+      </div>
+      <div class="widget-body">
+        <div style="font-size:11px;font-weight:800;color:var(--red);margin-bottom:2px">วันนี้ (${todayEvents.length})</div>
+        ${todayEvents.length ? todayEvents.slice(0, 3).map(e => `
+          <div class="mini-item" style="cursor:pointer" onclick="openEventModal('${e.id}')">
+            <div class="ico" style="background:#fef2f2">${icons[e.type] || '📌'}</div>
+            <div class="txt" title="${escHtml(e.title)}">${escHtml(e.title)}</div>
+            <div class="t">${e.time || '—'}</div>
+          </div>
+        `).join('') : '<div class="mini-item" style="background:#f8fafc;color:#94a3b8;font-size:11px">— ไม่มีนัดวันนี้</div>'}
+        <div style="font-size:11px;font-weight:800;color:var(--amber);margin-top:6px;margin-bottom:2px">พรุ่งนี้ (${tomEvents.length})</div>
+        ${tomEvents.length ? tomEvents.slice(0, 2).map(e => `
+          <div class="mini-item" style="cursor:pointer" onclick="openEventModal('${e.id}')">
+            <div class="ico" style="background:#fffbeb">${icons[e.type] || '📌'}</div>
+            <div class="txt" title="${escHtml(e.title)}">${escHtml(e.title)}</div>
+            <div class="t">${e.time || '—'}</div>
+          </div>
+        `).join('') : '<div class="mini-item" style="background:#f8fafc;color:#94a3b8;font-size:11px">— ไม่มีนัดพรุ่งนี้</div>'}
+        <button class="btn ghost small" style="margin-top:4px" onclick="openEventModal(null)">➕ เพิ่มนัด</button>
+      </div>
+    </div>
+  `;
+}
+
+// ============ INIT ============
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('sheetId').value = SHEET_ID;
+  document.getElementById('sheetId2').value = SHEET_ID;
+  document.getElementById('historyCount').textContent = HISTORY.length;
+  ['snapA','snapB','labelA','labelB'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', autoSaveSnap);
+  });
+  restoreSnap();
+  loadSnapshotList();
+  loadShopInfo();
+  loadLineConfig();
+  renderCards();
+  renderLot();
+  renderHistory();
+  renderCalendar();
+  renderWidgets();
+  updateStockValue();
+  if(!loadCache()) loadFallback();
+  refreshAll();
+  syncDrive();
+  // Reminder interval - ตรวจทุก 5 นาที
+  if(!window._calReminderInterval){
+    window._calReminderInterval = setInterval(() => {
+      const lastSent = localStorage.getItem('ppa_cal_reminder_last');
+      const today = calTodayKey();
+      if(lastSent === today) return;
+      const todayEvents = CAL_EVENTS.filter(e => e.date === today && e.notify);
+      if(todayEvents.length > 0 && LINE_CFG.enabled && (LINE_CFG.notifyToken || LINE_CFG.webhookUrl)){
+        sendCalendarLineReminder();
+        localStorage.setItem('ppa_cal_reminder_last', today);
+      }
+    }, 5 * 60 * 1000);
+  }
+});
+</script>
+
+</body>
+</html>
